@@ -2,9 +2,12 @@ package com.example.myapplication
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,7 +35,11 @@ import com.example.myapplication.ui.theme.MyApplicationTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The UI is always dark, so the system bars always need light icons.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
         setContent {
             MyApplicationTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -50,7 +57,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Simple navigation: null means "show the grid", a value means "show that anime".
+    // Simple navigation: null means "show the list", a value means "show that anime".
     var selectedAnime by remember { mutableStateOf<Anime?>(null) }
 
     // Search/sort/filter live up here, so they survive opening a detail screen.
@@ -58,37 +65,43 @@ fun HomeScreen(
     var sortBy by rememberSaveable { mutableStateOf(SortBy.TITLE) }
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val detail = selectedAnime
+    // The phone back button returns to the grid instead of closing the app.
+    BackHandler(enabled = selectedAnime != null) { selectedAnime = null }
 
-    if (detail != null) {
-        // The phone back button returns to the grid instead of closing the app.
-        BackHandler { selectedAnime = null }
-        AnimeDetailScreen(
-            anime = detail,
-            onBack = { selectedAnime = null },
-            modifier = modifier,
-        )
-    } else {
-        when (val current = state) {
-            is HomeUiState.Loading -> CenterBox(modifier) { CircularProgressIndicator() }
-            is HomeUiState.Error -> CenterBox(modifier) {
-                Text(
-                    text = "Couldn't load your list.\n${current.message}",
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            is HomeUiState.Success -> BrowseScreen(
-                all = current.anime,
-                query = query,
-                onQueryChange = { query = it },
-                sortBy = sortBy,
-                onSortChange = { sortBy = it },
-                genre = genre,
-                onGenreChange = { genre = it },
-                onAnimeClick = { selectedAnime = it },
+    // Crossfade fades the grid into the detail screen and back (~220ms).
+    Crossfade(
+        targetState = selectedAnime,
+        animationSpec = tween(durationMillis = 220),
+        label = "screen",
+    ) { detail ->
+        if (detail != null) {
+            AnimeDetailScreen(
+                anime = detail,
+                onBack = { selectedAnime = null },
                 modifier = modifier,
             )
+        } else {
+            when (val current = state) {
+                is HomeUiState.Loading -> CenterBox(modifier) { CircularProgressIndicator() }
+                is HomeUiState.Error -> CenterBox(modifier) {
+                    Text(
+                        text = "Couldn't load your list.\n${current.message}",
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                is HomeUiState.Success -> BrowseScreen(
+                    all = current.anime,
+                    query = query,
+                    onQueryChange = { query = it },
+                    sortBy = sortBy,
+                    onSortChange = { sortBy = it },
+                    genre = genre,
+                    onGenreChange = { genre = it },
+                    onAnimeClick = { selectedAnime = it },
+                    modifier = modifier,
+                )
+            }
         }
     }
 }

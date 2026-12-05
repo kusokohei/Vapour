@@ -1,8 +1,10 @@
 package com.example.myapplication
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -91,14 +94,34 @@ fun AnimeDetailScreen(
                     .background(accent),
             )
 
-            val meta = metaLine(anime)
-            if (meta.isNotEmpty()) {
+            val score = anime.averageScore?.let { "$it / 100" }
+            val facts = factsLine(anime)
+            if (score != null || facts.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = meta,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (score != null) {
+                        Text(
+                            text = score,
+                            style = MaterialTheme.typography.titleSmall,
+                            // A near-black cover colour would vanish on black, so fall back to amber.
+                            color = if (accent.luminance() < 0.35f) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                accent
+                            },
+                        )
+                    }
+                    if (facts.isNotEmpty()) {
+                        Text(
+                            text = facts,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
 
             if (anime.genres.isNotEmpty()) {
@@ -123,10 +146,9 @@ fun AnimeDetailScreen(
     }
 }
 
-/** "84 / 100 <sep> 12 episodes <sep> 2024 <sep> TV", skipping anything AniList left empty. */
-private fun metaLine(anime: Anime): String {
+/** "12 episodes <sep> 2024 <sep> TV", skipping anything AniList left empty. */
+private fun factsLine(anime: Anime): String {
     val parts = mutableListOf<String>()
-    anime.averageScore?.let { parts.add("$it / 100") }
     anime.episodes?.let { parts.add(if (it == 1) "1 episode" else "$it episodes") }
     anime.seasonYear?.let { parts.add(it.toString()) }
     anime.format?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
