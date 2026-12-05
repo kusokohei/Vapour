@@ -21,7 +21,14 @@ class AnimeRepository(
         .build(),
 ) {
     /** Returns every PLANNING entry, with all the user's lists merged into one flat list. */
-    suspend fun fetchPlanningList(userName: String): List<Anime> = withContext(Dispatchers.IO) {
+    suspend fun fetchPlanningList(userName: String): List<Anime> =
+        parsePlanningList(fetchRawPlanningList(userName))
+
+    /**
+     * Returns the raw GraphQL body. Kept separate from parsing so the body can be
+     * cached on disk and replayed through [parsePlanningList] on the next launch.
+     */
+    suspend fun fetchRawPlanningList(userName: String): String = withContext(Dispatchers.IO) {
         val response = client.newCall(buildRequest(userName)).execute()
 
         response.use { res ->
@@ -29,7 +36,7 @@ class AnimeRepository(
             if (!res.isSuccessful) {
                 throw IOException("AniList returned HTTP ${res.code}")
             }
-            parseAnime(body)
+            body
         }
     }
 
@@ -47,8 +54,9 @@ class AnimeRepository(
             .build()
     }
 
-    private fun parseAnime(body: String): List<Anime> {
-        val root = JSONObject(body)
+    /** Parses a body from [fetchRawPlanningList]. No IO, so the cache can reuse it. */
+    fun parsePlanningList(raw: String): List<Anime> {
+        val root = JSONObject(raw)
 
         // AniList reports problems (bad user name, etc.) in an "errors" array.
         root.optJSONArray("errors")?.optJSONObject(0)?.optString("message")
