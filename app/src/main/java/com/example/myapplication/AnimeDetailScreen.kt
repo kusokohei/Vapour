@@ -57,6 +57,7 @@ import com.example.myapplication.data.AnimeCache
 import com.example.myapplication.data.AnimeDetail
 import com.example.myapplication.data.AnimeDetailRepository
 import com.example.myapplication.data.Tag
+import com.example.myapplication.ui.theme.EntryPalettes
 import com.example.myapplication.ui.theme.VapourBackground
 import java.io.File
 import java.util.Locale
@@ -72,7 +73,10 @@ fun AnimeDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = parseCoverColor(anime.coverColor)
+    val palette = remember(anime.coverColor) {
+        EntryPalettes.of(parseCoverColor(anime.coverColor))
+    }
+    val accent = palette.primary
     val facts = buildFacts(anime)
     val description = cleanDescription(anime.description)
 
@@ -98,11 +102,40 @@ fun AnimeDetailScreen(
         loadingDetail = false
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // Every role the cards read comes from the entry's own hue, so one override here
+    // recolours the whole screen without any card knowing about the palette.
+    val entryScheme = MaterialTheme.colorScheme.copy(
+        primary = palette.primary,
+        onPrimary = palette.onPrimary,
+        primaryContainer = palette.primaryContainer,
+        onPrimaryContainer = palette.onPrimaryContainer,
+        secondary = palette.secondary,
+        surface = palette.surface,
+        onSurface = palette.onSurface,
+        surfaceVariant = palette.surfaceVariant,
+        onSurfaceVariant = palette.onSurfaceVariant,
+        outline = palette.outline,
+    )
+
+    MaterialTheme(colorScheme = entryScheme) {
+        Box(modifier = modifier.fillMaxSize()) {
+            // A faint wash of the entry's hue at the top of the page.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(560.dp)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(palette.wash, Color.Transparent),
+                        ),
+                    ),
+            )
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
         item { Hero(anime = anime, accent = accent, onBack = onBack) }
         item { TitleBlock(anime = anime, accent = accent) }
         item { ScoreCard(anime = anime, accent = accent) }
@@ -137,6 +170,8 @@ fun AnimeDetailScreen(
             }
             if (loaded.studios.isNotEmpty()) {
                 item { StudiosCard(studios = loaded.studios) }
+            }
+        }
             }
         }
     }
@@ -402,7 +437,7 @@ private fun InfoCard(content: @Composable ColumnScope.() -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
             .padding(18.dp),
         content = content,
     )
