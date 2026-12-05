@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -199,6 +200,7 @@ fun AnimeDetailScreen(
             if (barProgress > 0.02f) {
                 TopBar(
                     title = anime.title,
+                    bannerUrl = anime.bannerImage ?: anime.coverImageUrl,
                     progress = barProgress.coerceIn(0f, 1f),
                     onBack = onBack,
                 )
@@ -287,25 +289,55 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Appears once the banner scrolls away: a translucent bar with the title. */
+/**
+ * Appears once the banner scrolls away: the banner, blurred, frosts the bar
+ * while the title and back button sit on top of it.
+ */
 @Composable
-private fun TopBar(title: String, progress: Float, onBack: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(VapourBackground.copy(alpha = 0.92f * progress))
-            .padding(horizontal = Space.sm, vertical = Space.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BackButton(onBack = onBack)
-        Spacer(Modifier.width(Space.sm))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+private fun TopBar(
+    title: String,
+    bannerUrl: String?,
+    progress: Float,
+    onBack: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        if (bannerUrl != null) {
+            AsyncImage(
+                model = bannerUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(76.dp)
+                    .alpha(progress)
+                    .blur(28.dp),
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            VapourBackground.copy(alpha = 0.94f * progress),
+                            VapourBackground.copy(alpha = 0.78f * progress),
+                        ),
+                    ),
+                )
+                .padding(horizontal = Space.sm, vertical = Space.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BackButton(onBack = onBack)
+            Spacer(Modifier.width(Space.sm))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 

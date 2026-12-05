@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.myapplication.data.Anime
 import com.example.myapplication.ui.theme.Shape2
+import com.example.myapplication.ui.theme.ShimmerBox
 import com.example.myapplication.ui.theme.Space
 import com.example.myapplication.ui.theme.VapourBackground
 
@@ -60,10 +63,40 @@ fun FeedScreen(
 
     val shelves = remember(all) { buildShelves(all) }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 108.dp),
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
+        // Ambient backdrop: the featured cover, blurred, tinting the top of
+        // the page. It is the entry's own art, so the colour always belongs.
+        featured?.let { hero ->
+            AsyncImage(
+                model = hero.bannerImage ?: hero.coverImageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(320.dp)
+                    .alpha(0.30f)
+                    .blur(56.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(320.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                VapourBackground.copy(alpha = 0.10f),
+                                VapourBackground.copy(alpha = 0.90f),
+                                VapourBackground,
+                            ),
+                        ),
+                    ),
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 108.dp),
+        ) {
         item {
             Header(userName = userName, total = all.size)
         }
@@ -73,7 +106,9 @@ fun FeedScreen(
                 HeroCard(
                     anime = hero,
                     onClick = { onAnimeClick(hero) },
-                    modifier = Modifier.padding(horizontal = Space.page, vertical = Space.md),
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(horizontal = Space.page, vertical = Space.md),
                 )
             }
         }
@@ -83,8 +118,11 @@ fun FeedScreen(
             ShelfRow(
                 shelf = shelf,
                 onAnimeClick = onAnimeClick,
-                modifier = Modifier.padding(bottom = Space.lg),
+                modifier = Modifier
+                    .animateItem()
+                    .padding(bottom = Space.lg),
             )
+        }
         }
     }
 }
@@ -295,4 +333,43 @@ private fun buildShelves(all: List<Anime>): List<Shelf> {
     }
 
     return shelves
+}
+
+/**
+ * The shape of the feed, drawn in shimmer: header, hero, then two shelves. It
+ * keeps the first launch from feeling like a blank screen with a spinner on it.
+ */
+@Composable
+fun FeedSkeleton(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(Space.page),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth(0.42f)) {
+            ShimmerBox(height = 34.dp, corner = Shape2.inner)
+        }
+        Spacer(Modifier.height(Space.sm))
+        Box(modifier = Modifier.fillMaxWidth(0.30f)) {
+            ShimmerBox(height = 12.dp, corner = Shape2.inner)
+        }
+
+        Spacer(Modifier.height(Space.lg))
+
+        ShimmerBox(height = 210.dp)
+
+        repeat(2) {
+            Spacer(Modifier.height(Space.lg))
+            Box(modifier = Modifier.fillMaxWidth(0.28f)) {
+                ShimmerBox(height = 16.dp, corner = Shape2.inner)
+            }
+            Spacer(Modifier.height(Space.md))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
+                repeat(3) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        ShimmerBox(height = 128.dp, corner = Shape2.poster)
+                    }
+                }
+            }
+        }
 }

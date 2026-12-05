@@ -102,16 +102,7 @@ fun HomeScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     Box(modifier = Modifier.weight(1f)) {
                         when (val current = state) {
-                            is HomeUiState.Loading -> CenterBox {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    CircularProgressIndicator()
-                                    Spacer(Modifier.height(16.dp))
-                                    Text(
-                                        text = "Loading your list",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
+                            is HomeUiState.Loading -> FeedSkeleton()
                             is HomeUiState.Error -> CenterBox {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
