@@ -2,9 +2,11 @@ package com.example.myapplication
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +27,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,16 +68,34 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    when (val current = state) {
-        is HomeUiState.Loading -> CenterBox(modifier) { CircularProgressIndicator() }
-        is HomeUiState.Error -> CenterBox(modifier) {
-            Text(
-                text = "Couldn't load your list.\n${current.message}",
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
+    // Simple navigation: null means "show the grid", a value means "show that anime".
+    var selectedAnime by remember { mutableStateOf<Anime?>(null) }
+    val detail = selectedAnime
+
+    if (detail != null) {
+        // The phone back button returns to the grid instead of closing the app.
+        BackHandler { selectedAnime = null }
+        AnimeDetailScreen(
+            anime = detail,
+            onBack = { selectedAnime = null },
+            modifier = modifier,
+        )
+    } else {
+        when (val current = state) {
+            is HomeUiState.Loading -> CenterBox(modifier) { CircularProgressIndicator() }
+            is HomeUiState.Error -> CenterBox(modifier) {
+                Text(
+                    text = "Couldn't load your list.\n${current.message}",
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            is HomeUiState.Success -> PosterGrid(
+                anime = current.anime,
+                onAnimeClick = { selectedAnime = it },
+                modifier = modifier,
             )
         }
-        is HomeUiState.Success -> PosterGrid(anime = current.anime, modifier = modifier)
     }
 }
 
@@ -90,7 +112,11 @@ private fun CenterBox(modifier: Modifier, content: @Composable () -> Unit) {
 
 /** The poster wall: as many columns as fit, each poster at a 2:3 ratio. */
 @Composable
-private fun PosterGrid(anime: List<Anime>, modifier: Modifier = Modifier) {
+private fun PosterGrid(
+    anime: List<Anime>,
+    onAnimeClick: (Anime) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyVerticalGrid(
         // Adaptive means wider screens get more columns automatically.
         columns = GridCells.Adaptive(minSize = 110.dp),
@@ -100,17 +126,17 @@ private fun PosterGrid(anime: List<Anime>, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(anime) { item ->
-            PosterCell(item)
+            PosterCell(anime = item, onClick = { onAnimeClick(item) })
         }
     }
 }
 
 @Composable
-private fun PosterCell(anime: Anime) {
+private fun PosterCell(anime: Anime, onClick: () -> Unit) {
     // AniList gives us a hex colour per cover; fill the poster with it while loading.
     val placeholderColor = remember(anime.coverColor) { parseCoverColor(anime.coverColor) }
 
-    Column {
+    Column(modifier = Modifier.clickable { onClick() }) {
         AsyncImage(
             model = anime.coverImageUrl,
             contentDescription = anime.title,
@@ -136,7 +162,7 @@ private fun PosterCell(anime: Anime) {
 }
 
 /** Turns "#e4a15d" into a Compose Color, with a grey fallback if it is missing. */
-private fun parseCoverColor(hex: String?): Color {
+internal fun parseCoverColor(hex: String?): Color {
     val fallback = Color(0xFF2A2A2E)
     if (hex.isNullOrBlank()) return fallback
     return try {
