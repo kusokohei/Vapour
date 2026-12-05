@@ -6,8 +6,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -61,75 +65,118 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Simple navigation: null means "show the list", a value means "show that anime".
+    // Navigation: null means the tabs, a value means that entry is open.
     var selectedAnime by remember { mutableStateOf<Anime?>(null) }
+    var tab by rememberSaveable { mutableStateOf(VapourTab.HOME) }
 
     // Search/sort/filter live up here, so they survive opening a detail screen.
     var query by rememberSaveable { mutableStateOf("") }
     var sortBy by rememberSaveable { mutableStateOf(SortBy.TITLE) }
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // The phone back button returns to the grid instead of closing the app.
-    BackHandler(enabled = selectedAnime != null) { selectedAnime = null }
+    // The shuffle sheet sits above everything, so it works from either tab.
+    var picked by remember { mutableStateOf<Anime?>(null) }
+    val list = (state as? HomeUiState.Success)?.anime.orEmpty()
 
-    // Crossfade fades the grid into the detail screen and back (~220ms).
-    Crossfade(
-        targetState = selectedAnime,
-        animationSpec = tween(durationMillis = 220),
-        label = "screen",
-    ) { detail ->
-        if (detail != null) {
-            AnimeDetailScreen(
-                anime = detail,
-                onBack = { selectedAnime = null },
-                modifier = modifier,
-            )
-        } else {
-            when (val current = state) {
-                is HomeUiState.Loading -> CenterBox(modifier) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator()
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            text = "Loading your list",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                is HomeUiState.Error -> CenterBox(modifier) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "Couldn't load your list.\n${current.message}",
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        Button(onClick = { viewModel.retry() }) {
-                            Text("Retry")
+    // The phone back button closes the sheet first, then the detail screen.
+    BackHandler(enabled = picked != null || selectedAnime != null) {
+        if (picked != null) picked = null else selectedAnime = null
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = selectedAnime,
+            transitionSpec = {
+                (fadeIn(tween(durationMillis = 220)) +
+                    slideInHorizontally(animationSpec = tween(durationMillis = 300)) { it / 10 })
+                    .togetherWith(fadeOut(tween(durationMillis = 160)))
+            },
+            label = "screen",
+        ) { detail ->
+            if (detail != null) {
+                AnimeDetailScreen(
+                    anime = detail,
+                    onBack = { selectedAnime = null },
+                )
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        when (val current = state) {
+                            is HomeUiState.Loading -> CenterBox {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator()
+                                    Spacer(Modifier.height(16.dp))
+                                    Text(
+                                        text = "Loading your list",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            is HomeUiState.Error -> CenterBox {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = "Couldn't load your list.\n" + current.message,
+                                        color = MaterialTheme.colorScheme.error,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Spacer(Modifier.height(16.dp))
+                                    Button(onClick = { viewModel.retry() }) {
+                                        Text("Retry")
+                                    }
+                                }
+                            }
+                            is HomeUiState.Success -> when (tab) {
+                                VapourTab.HOME -> FeedScreen(
+                                    all = current.anime,
+                                    userName = HomeViewModel.USER_NAME,
+                                    onAnimeClick = { selectedAnime = it },
+                                )
+                                VapourTab.LIBRARY -> BrowseScreen(
+                                    all = current.anime,
+                                    query = query,
+                                    onQueryChange = { query = it },
+                                    sortBy = sortBy,
+                                    onSortChange = { sortBy = it },
+                                    genre = genre,
+                                    onGenreChange = { genre = it },
+                                    onAnimeClick = { selectedAnime = it },
+                                )
+                            }
                         }
                     }
+
+                    if (state is HomeUiState.Success) {
+                        VapourBottomBar(
+                            selected = tab,
+                            onSelect = { tab = it },
+                            onShuffle = { picked = chooseRandom(list, null) },
+                        )
+                    }
                 }
-                is HomeUiState.Success -> BrowseScreen(
-                    all = current.anime,
-                    query = query,
-                    onQueryChange = { query = it },
-                    sortBy = sortBy,
-                    onSortChange = { sortBy = it },
-                    genre = genre,
-                    onGenreChange = { genre = it },
-                    onAnimeClick = { selectedAnime = it },
-                    modifier = modifier,
-                )
             }
+        }
+
+        picked?.let { choice ->
+            AnimePicker(
+                anime = choice,
+                onShuffle = { picked = chooseRandom(list, choice) },
+                onOpen = {
+                    picked = null
+                    selectedAnime = choice
+                },
+                onDismiss = { picked = null },
+            )
         }
     }
 }
 
 /** Keeps the loading and error states centred on screen. */
 @Composable
-private fun CenterBox(modifier: Modifier, content: @Composable () -> Unit) {
+private fun CenterBox(content: @Composable () -> Unit) {
     Box(
-        modifier = modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         content()
