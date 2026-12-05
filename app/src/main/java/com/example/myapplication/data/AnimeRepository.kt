@@ -69,7 +69,7 @@ class AnimeRepository(
                 }
             }
         }
-        result
+        return result
     }
 
     private fun parseMedia(media: JSONObject): Anime {
