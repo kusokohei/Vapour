@@ -359,7 +359,7 @@ private fun buildFacts(anime: Anime): List<Pair<String, String>> = listOfNotNull
     formatDuration(anime.duration)?.let { "DURATION" to it },
     formatSeason(anime.season, anime.seasonYear)?.let { "SEASON" to it },
     countryName(anime.countryOfOrigin)?.let { "ORIGIN" to it },
-    anime.format?.let { "FORMAT" to prettyEnum(it) },
+    anime.format?.let { "FORMAT" to formatLabel(it) },
     anime.source?.let { "SOURCE" to prettyEnum(it) },
     anime.episodes?.let { "EPISODES" to it.toString() },
 )
@@ -405,6 +405,18 @@ private fun countryName(code: String?): String? = when (code) {
     "TW" -> "Taiwan"
     "US" -> "United States"
     else -> code
+}
+
+/** Format names are acronyms upstream, so they get explicit labels instead of casing rules. */
+private fun formatLabel(value: String): String = when (value) {
+    "TV" -> "TV"
+    "TV_SHORT" -> "TV Short"
+    "OVA" -> "OVA"
+    "ONA" -> "ONA"
+    "MOVIE" -> "Movie"
+    "SPECIAL" -> "Special"
+    "MUSIC" -> "Music"
+    else -> prettyEnum(value)
 }
 
 /** LIGHT_NOVEL -> "Light Novel", FINISHED -> "Finished". */
