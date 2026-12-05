@@ -103,6 +103,12 @@ class AnimeRepository(
             format = nonBlank(media.optString("format")),
             seasonYear = nullableInt(media, "seasonYear"),
             description = nonBlank(media.optString("description")),
+            popularity = nullableInt(media, "popularity"),
+            duration = nullableInt(media, "duration"),
+            season = nonBlank(media.optString("season")),
+            countryOfOrigin = nonBlank(media.optString("countryOfOrigin")),
+            source = nonBlank(media.optString("source")),
+            status = nonBlank(media.optString("status")),
         )
     }
 
@@ -131,6 +137,12 @@ class AnimeRepository(
                       bannerImage
                       genres
                       averageScore
+                      popularity
+                      duration
+                      season
+                      countryOfOrigin
+                      source
+                      status
                       episodes
                       format
                       seasonYear
