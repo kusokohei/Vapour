@@ -3,6 +3,7 @@ package com.example.myapplication
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -42,13 +46,19 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.myapplication.data.Anime
+import com.example.myapplication.data.AnimeCache
+import com.example.myapplication.data.AnimeDetail
+import com.example.myapplication.data.AnimeDetailRepository
+import com.example.myapplication.data.Tag
 import com.example.myapplication.ui.theme.VapourBackground
+import java.io.File
 import java.util.Locale
 
 /**
@@ -66,6 +76,28 @@ fun AnimeDetailScreen(
     val facts = buildFacts(anime)
     val description = cleanDescription(anime.description)
 
+    // Rankings, tags and studios are a second, per-anime request with its own cache file.
+    // The list query stays cheap, and this screen keeps working offline once seen.
+    val context = LocalContext.current
+    val detailRepository = remember { AnimeDetailRepository() }
+    var detail by remember(anime.id) { mutableStateOf<AnimeDetail?>(null) }
+    var loadingDetail by remember(anime.id) { mutableStateOf(true) }
+
+    LaunchedEffect(anime.id) {
+        val cache = AnimeCache(File(context.filesDir, "detail_" + anime.id + ".json"))
+        cache.read()?.let { raw ->
+            runCatching { detailRepository.parse(raw) }.getOrNull()?.let { detail = it }
+        }
+        runCatching { detailRepository.fetchRaw(anime.id) }
+            .onSuccess { raw ->
+                runCatching { detailRepository.parse(raw) }.getOrNull()?.let { parsed ->
+                    detail = parsed
+                    cache.write(raw)
+                }
+            }
+        loadingDetail = false
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 32.dp),
@@ -74,6 +106,18 @@ fun AnimeDetailScreen(
         item { Hero(anime = anime, accent = accent, onBack = onBack) }
         item { TitleBlock(anime = anime, accent = accent) }
         item { ScoreCard(anime = anime, accent = accent) }
+
+        if (detail == null && loadingDetail) {
+            item { SkeletonCard() }
+        }
+
+        detail?.let { loaded ->
+            val cells = buildRankingCells(loaded, anime.seasonYear)
+            if (cells.isNotEmpty()) {
+                item { RankingsCard(cells = cells, accent = accent) }
+            }
+        }
+
         if (facts.isNotEmpty()) {
             item { FactsCard(facts = facts) }
         }
@@ -85,6 +129,15 @@ fun AnimeDetailScreen(
         }
         if (anime.genres.isNotEmpty()) {
             item { GenresCard(genres = anime.genres) }
+        }
+
+        detail?.let { loaded ->
+            if (loaded.tags.isNotEmpty()) {
+                item { TagsCard(tags = loaded.tags, accent = accent) }
+            }
+            if (loaded.studios.isNotEmpty()) {
+                item { StudiosCard(studios = loaded.studios) }
+            }
         }
     }
 }
@@ -428,3 +481,167 @@ private fun prettyEnum(value: String): String =
 /** AniList keeps <br> tags even with asHtml=false, so turn them into real newlines. */
 private fun cleanDescription(raw: String?): String =
     raw?.replace(Regex("<br\\s*/?>"), "\n")?.trim().orEmpty()
+
+/** Placeholder with the shape of a real card, so the page does not jump when data lands. */
+@Composable
+private fun SkeletonCard() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .height(96.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)),
+    )
+}
+
+private data class RankingCell(val label: String, val rank: String, val caption: String)
+
+@Composable
+private fun RankingsCard(cells: List<RankingCell>, accent: Color) {
+    InfoCard {
+        cells.chunked(2).forEachIndexed { index, rowCells ->
+            if (index > 0) Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                rowCells.forEach { cell ->
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = cell.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.2.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = cell.rank,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = accent,
+                        )
+                        Text(
+                            text = cell.caption,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (rowCells.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TagsCard(tags: List<Tag>, accent: Color) {
+    var expanded by remember { mutableStateOf(false) }
+    val shown = if (expanded) tags else tags.take(8)
+
+    InfoCard {
+        SectionTitle(text = "Tags")
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.animateContentSize(),
+        ) {
+            shown.forEach { tag -> TagPill(name = tag.name, percent = tag.rank, accent = accent) }
+            if (tags.size > 8) {
+                MorePill(
+                    text = if (expanded) "Less" else "More (${tags.size - 8})",
+                    onClick = { expanded = !expanded },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudiosCard(studios: List<String>) {
+    var expanded by remember { mutableStateOf(false) }
+    val shown = if (expanded) studios else studios.take(4)
+
+    InfoCard {
+        SectionTitle(text = "Studios")
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.animateContentSize(),
+        ) {
+            shown.forEach { studio -> Pill(text = studio) }
+            if (studios.size > 4) {
+                MorePill(
+                    text = if (expanded) "Less" else "More (${studios.size - 4})",
+                    onClick = { expanded = !expanded },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+/** A tag pill whose background is filled in proportion to how popular the tag is. */
+@Composable
+private fun TagPill(name: String, percent: Int, accent: Color) {
+    Text(
+        text = "${name} ${percent}%",
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .drawBehind {
+                if (percent > 0) {
+                    val radius = CornerRadius(this.size.height / 2f, this.size.height / 2f)
+                    drawRoundRect(
+                        color = accent.copy(alpha = 0.20f),
+                        size = Size(this.size.width * (percent / 100f), this.size.height),
+                        cornerRadius = radius,
+                    )
+                }
+            }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+private fun MorePill(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+/** Picks the four ranking cells the reference shows, skipping anything AniList omits. */
+private fun buildRankingCells(detail: AnimeDetail, year: Int?): List<RankingCell> {
+    val cells = mutableListOf<RankingCell>()
+
+    detail.rankings.firstOrNull { it.type == "RATED" && it.allTime }?.let {
+        cells.add(RankingCell("HIGHEST RATED", "#${it.rank}", "All Time"))
+    }
+    detail.rankings.firstOrNull { it.type == "POPULAR" && it.allTime }?.let {
+        cells.add(RankingCell("MOST POPULAR", "#${it.rank}", "All Time"))
+    }
+    if (year != null) {
+        detail.rankings.firstOrNull { it.type == "RATED" && !it.allTime && it.year == year }?.let {
+            cells.add(RankingCell("HIGHEST RATED", "#${it.rank}", year.toString()))
+        }
+        detail.rankings.firstOrNull { it.type == "POPULAR" && !it.allTime && it.year == year }?.let {
+            cells.add(RankingCell("MOST POPULAR", "#${it.rank}", year.toString()))
+        }
+    }
+    return cells
+}
