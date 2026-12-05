@@ -372,4 +372,5 @@ fun FeedSkeleton(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
 }
