@@ -112,8 +112,8 @@ class AnimeRepository(
 
         // Same shape the project brief asks for.
         const val QUERY = """
-            query ($user: String) {
-              MediaListCollection(userName: $user, type: ANIME, status: PLANNING) {
+            query (${'$'}user: String) {
+              MediaListCollection(userName: ${'$'}user, type: ANIME, status: PLANNING) {
                 lists {
                   entries {
                     media {
