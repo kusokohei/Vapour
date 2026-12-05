@@ -5,18 +5,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +73,7 @@ fun HomeScreen(
                 textAlign = TextAlign.Center,
             )
         }
-        is HomeUiState.Success -> AnimeList(anime = current.anime, modifier = modifier)
+        is HomeUiState.Success -> PosterGrid(anime = current.anime, modifier = modifier)
     }
 }
 
@@ -87,29 +88,29 @@ private fun CenterBox(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
+/** The poster wall: as many columns as fit, each poster at a 2:3 ratio. */
 @Composable
-private fun AnimeList(anime: List<Anime>, modifier: Modifier = Modifier) {
-    LazyColumn(
+private fun PosterGrid(anime: List<Anime>, modifier: Modifier = Modifier) {
+    LazyVerticalGrid(
+        // Adaptive means wider screens get more columns automatically.
+        columns = GridCells.Adaptive(minSize = 110.dp),
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 8.dp),
+        contentPadding = PaddingValues(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(anime) { item ->
-            AnimeRow(item)
+            PosterCell(item)
         }
     }
 }
 
 @Composable
-private fun AnimeRow(anime: Anime) {
-    // AniList gives us a hex colour per cover; use it as the image placeholder.
+private fun PosterCell(anime: Anime) {
+    // AniList gives us a hex colour per cover; fill the poster with it while loading.
     val placeholderColor = remember(anime.coverColor) { parseCoverColor(anime.coverColor) }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Column {
         AsyncImage(
             model = anime.coverImageUrl,
             contentDescription = anime.title,
@@ -117,40 +118,21 @@ private fun AnimeRow(anime: Anime) {
             placeholder = ColorPainter(placeholderColor),
             error = ColorPainter(placeholderColor),
             modifier = Modifier
-                .size(width = 56.dp, height = 80.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(12.dp))
                 .background(placeholderColor),
         )
 
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.height(6.dp))
 
-        Column {
-            Text(
-                text = anime.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val subtitle = subtitleOf(anime)
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        Text(
+            text = anime.title,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
-}
-
-/** Builds "TV · 12 episodes", skipping whatever AniList left empty. */
-private fun subtitleOf(anime: Anime): String {
-    val parts = mutableListOf<String>()
-    anime.format?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
-    anime.episodes?.let { parts.add(if (it == 1) "1 episode" else "$it episodes") }
-    return parts.joinToString(" \u00B7 ")
 }
 
 /** Turns "#e4a15d" into a Compose Color, with a grey fallback if it is missing. */
