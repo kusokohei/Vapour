@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.Anime
 import com.example.myapplication.data.AnimeCache
 import com.example.myapplication.data.AnimeRepository
+import com.example.myapplication.glass.AnimeStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val cached = readCache()
             if (cached != null) {
+                AnimeStore.install(cached)
                 _uiState.value = HomeUiState.Success(cached)
             } else {
                 _uiState.value = HomeUiState.Loading
@@ -61,6 +63,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val raw = repository.fetchRawPlanningList(USER_NAME)
             // Parse before caching, so only a body we can actually read gets written.
             val list = repository.parsePlanningList(raw)
+            AnimeStore.install(list)
             _uiState.value = HomeUiState.Success(list)
             cache.write(raw)
         } catch (e: Exception) {
