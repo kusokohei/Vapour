@@ -36,15 +36,15 @@ class LibraryStore(
 
     fun tab(status: WatchStatus): LibraryTab = tabs.getValue(status)
 
-    fun setSort(value: AnimeSort) {
+    fun updateSort(value: AnimeSort) {
         if (sort != value) sort = value
     }
 
-    fun setQuery(value: String) {
+    fun updateQuery(value: String) {
         if (query != value) query = value
     }
 
-    fun setFilters(value: LibraryFilters) {
+    fun updateFilters(value: LibraryFilters) {
         if (filters != value) filters = value
     }
 
