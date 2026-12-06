@@ -1,6 +1,7 @@
 package com.example.myapplication.glass
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -42,7 +43,7 @@ object Ink {
 
 /** One spring and four durations, used everywhere. */
 object Motion {
-    val springy = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow)
+    val springy: SpringSpec<Float> = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow)
     const val press = 150
     const val state = 250
     const val expand = 400
