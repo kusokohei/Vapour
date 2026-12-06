@@ -53,6 +53,7 @@ fun AppBottomBar(
         ) {
             BarLabel("Home", selected == 0, { onSelect(0) }, Modifier.weight(1f))
             BarLabel("Library", selected == 1, { onSelect(1) }, Modifier.weight(1f))
+            BarLabel("Search", selected == 2, { onSelect(2) }, Modifier.weight(1f))
 
             Box(
                 modifier = Modifier

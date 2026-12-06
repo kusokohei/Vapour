@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.Anime
 import com.example.myapplication.glass.AppBottomBar
+import com.example.myapplication.glass.SearchScreen
 import com.example.myapplication.glass.AppTheme
 import com.example.myapplication.glass.Backdrop
 import com.example.myapplication.glass.CardShape
@@ -155,8 +156,10 @@ private fun Tabs(
                     onShuffle = onShuffle,
                     onGenre = onGenre,
                 )
-            } else {
+            } else if (tab == 1) {
                 LibraryScreen(initialQuery = genre, onOpen = onOpen)
+            } else {
+                SearchScreen(all = state.anime, onOpen = onOpen)
             }
         }
 
