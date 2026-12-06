@@ -129,7 +129,10 @@ object AnimeRepository {
             studios.any { it.contains(term, ignoreCase = true) }
 
     private fun sorted(items: List<Anime>, sort: AnimeSort): List<Anime> = when (sort) {
-        AnimeSort.TITLE -> items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }.thenBy { it.id })
+        AnimeSort.TITLE -> items.sortedWith { first, second ->
+            val byTitle = first.title.compareTo(second.title, ignoreCase = true)
+            if (byTitle != 0) byTitle else first.id.compareTo(second.id)
+        }
         AnimeSort.SCORE -> items.sortedWith(compareByDescending<Anime> { it.score }.thenBy { it.title })
         AnimeSort.POPULARITY -> items.sortedWith(compareByDescending<Anime> { it.members }.thenBy { it.title })
         AnimeSort.RECENT -> items.sortedWith(compareByDescending<Anime> { it.addedAt }.thenBy { it.id })
