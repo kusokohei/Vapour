@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -456,6 +457,11 @@ fun ProgressTrack(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnimePalette.current
+    val animated by animateFloatAsState(
+        targetValue = fraction.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 400),
+        label = "progress-fill",
+    )
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -465,7 +471,7 @@ fun ProgressTrack(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .fillMaxWidth(animated)
                 .fillMaxHeight()
                 .background(palette.accent, CircleShape),
         )

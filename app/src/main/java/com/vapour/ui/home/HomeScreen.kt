@@ -2,6 +2,7 @@ package com.vapour.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vapour.data.Anime
@@ -77,6 +79,7 @@ fun HomeScreen(
     store: HomeStore,
     onSearch: () -> Unit,
     onBrowse: (WatchStatus, AnimeSort, LibraryFilters) -> Unit,
+    onOpenAnime: (Anime) -> Unit,
     onPaletteRequest: (Anime) -> Unit,
 ) {
     val context = LocalContext.current
@@ -129,6 +132,7 @@ fun HomeScreen(
             store = store,
             onSearch = onSearch,
             onBrowse = onBrowse,
+            onOpenAnime = onOpenAnime,
             onPaletteRequest = onPaletteRequest,
         )
     }
@@ -139,6 +143,7 @@ private fun HomeContent(
     store: HomeStore,
     onSearch: () -> Unit,
     onBrowse: (WatchStatus, AnimeSort, LibraryFilters) -> Unit,
+    onOpenAnime: (Anime) -> Unit,
     onPaletteRequest: (Anime) -> Unit,
 ) {
     LazyColumn(
@@ -163,6 +168,7 @@ private fun HomeContent(
             item(key = "home-featured") {
                 FeaturedSection(
                     items = store.featured,
+                    onOpenAnime = onOpenAnime,
                     onPaletteRequest = onPaletteRequest,
                 )
             }
@@ -172,6 +178,7 @@ private fun HomeContent(
             item(key = "home-continue") {
                 ContinueSection(
                     items = store.continueWatching,
+                    onOpenAnime = onOpenAnime,
                     onSeeAll = {
                         onBrowse(WatchStatus.WATCHING, AnimeSort.RECENT, LibraryFilters())
                     },
@@ -185,6 +192,7 @@ private fun HomeContent(
                     title = "New this season",
                     supporting = "Fresh from ${store.seasonYear}",
                     items = store.newest,
+                    onOpenAnime = onOpenAnime,
                     onSeeAll = {
                         onBrowse(
                             WatchStatus.PLANNED,
@@ -202,6 +210,7 @@ private fun HomeContent(
                     title = "Top rated",
                     supporting = "The highest scores on your shelf",
                     items = store.topRated,
+                    onOpenAnime = onOpenAnime,
                     onSeeAll = {
                         onBrowse(WatchStatus.PLANNED, AnimeSort.SCORE, LibraryFilters())
                     },
@@ -215,6 +224,7 @@ private fun HomeContent(
                     title = "Because you like ${store.becauseGenre}",
                     supporting = "More ${store.becauseGenre.lowercase()} picks to queue",
                     items = store.because,
+                    onOpenAnime = onOpenAnime,
                     onSeeAll = {
                         onBrowse(
                             WatchStatus.PLANNED,
@@ -284,6 +294,7 @@ private fun AvatarBadge() {
 @Composable
 private fun FeaturedSection(
     items: List<Anime>,
+    onOpenAnime: (Anime) -> Unit,
     onPaletteRequest: (Anime) -> Unit,
 ) {
     val palette = LocalAnimePalette.current
@@ -310,6 +321,7 @@ private fun FeaturedSection(
             FeaturedCard(
                 anime = items[page],
                 index = page + 1,
+                onClick = { onOpenAnime(items[page]) },
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -337,6 +349,7 @@ private fun FeaturedSection(
 private fun FeaturedCard(
     anime: Anime,
     index: Int,
+    onClick: () -> Unit,
 ) {
     val palette = LocalAnimePalette.current
     Box(
@@ -344,7 +357,8 @@ private fun FeaturedCard(
             .fillMaxSize()
             .clip(CardShape)
             .background(BgBottom)
-            .border(1.dp, Color.White.copy(alpha = 0.10f), CardShape),
+            .border(1.dp, Color.White.copy(alpha = 0.10f), CardShape)
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         VapourImage(
             url = anime.heroUrl,
@@ -439,6 +453,7 @@ private fun FeaturedCard(
 @Composable
 private fun ContinueSection(
     items: List<Anime>,
+    onOpenAnime: (Anime) -> Unit,
     onSeeAll: () -> Unit,
 ) {
     Column {
@@ -451,20 +466,27 @@ private fun ContinueSection(
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(items = items, key = { it.id }) { anime ->
-                ContinueWatchingCard(anime)
+                ContinueWatchingCard(
+                    anime = anime,
+                    onClick = { onOpenAnime(anime) },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ContinueWatchingCard(anime: Anime) {
+private fun ContinueWatchingCard(
+    anime: Anime,
+    onClick: () -> Unit,
+) {
     val palette = LocalAnimePalette.current
     Column(
         modifier = Modifier
             .width(252.dp)
             .glass(palette, TileShape)
-            .innerTopHighlight(TileShape),
+            .innerTopHighlight(TileShape)
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         VapourImage(
             url = anime.heroUrl,
@@ -501,6 +523,7 @@ private fun PosterRailSection(
     title: String,
     supporting: String,
     items: List<Anime>,
+    onOpenAnime: (Anime) -> Unit,
     onSeeAll: () -> Unit,
 ) {
     Column {
@@ -516,6 +539,7 @@ private fun PosterRailSection(
                 PosterCard(
                     anime = anime,
                     modifier = Modifier.width(132.dp),
+                    onClick = { onOpenAnime(anime) },
                 )
             }
         }

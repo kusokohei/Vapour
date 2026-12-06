@@ -1,6 +1,7 @@
 package com.vapour.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vapour.data.Anime
@@ -39,8 +41,17 @@ fun PosterCard(
     anime: Anime,
     modifier: Modifier = Modifier,
     showStatus: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
-    Column(modifier) {
+    Column(
+        modifier = modifier.then(
+            if (onClick != null) {
+                Modifier.clickable(role = Role.Button, onClick = onClick)
+            } else {
+                Modifier
+            },
+        ),
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -103,6 +114,7 @@ fun AnimeListRow(
     modifier: Modifier = Modifier,
     showStatus: Boolean = false,
     showProgress: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     val palette = LocalAnimePalette.current
     Row(
@@ -110,6 +122,13 @@ fun AnimeListRow(
             .fillMaxWidth()
             .glass(palette, TileShape)
             .innerTopHighlight(TileShape)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            )
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

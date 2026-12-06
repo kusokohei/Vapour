@@ -84,6 +84,7 @@ fun LibraryScreen(
     status: WatchStatus,
     store: LibraryStore,
     onStatusChange: (WatchStatus) -> Unit,
+    onOpenAnime: (Anime) -> Unit,
     onPaletteRequest: (Anime) -> Unit,
 ) {
     val context = LocalContext.current
@@ -228,7 +229,10 @@ fun LibraryScreen(
                     }
                     else -> {
                         items(items = tab.items, key = { it.id }) { anime ->
-                            PosterCard(anime = anime)
+                            PosterCard(
+                                anime = anime,
+                                onClick = { onOpenAnime(anime) },
+                            )
                         }
                         item(key = "library-footer", span = { GridItemSpan(maxLineSpan) }) {
                             LibraryFooter(
@@ -304,6 +308,7 @@ fun LibraryScreen(
                             AnimeListRow(
                                 anime = anime,
                                 showProgress = anime.status == WatchStatus.WATCHING,
+                                onClick = { onOpenAnime(anime) },
                             )
                         }
                         item(key = "library-footer") {

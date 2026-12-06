@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchScreen(
     store: SearchStore,
+    onOpenAnime: (Anime) -> Unit,
     onPaletteRequest: (Anime) -> Unit,
 ) {
     val palette = LocalAnimePalette.current
@@ -125,10 +126,14 @@ fun SearchScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (store.query.isBlank()) {
-                discoverContent(store)
+                discoverContent(
+                    store = store,
+                    onOpenAnime = onOpenAnime,
+                )
             } else {
                 searchContent(
                     store = store,
+                    onOpenAnime = onOpenAnime,
                     onRetry = { term -> scope.launch { store.runSearch(term) } },
                 )
             }
@@ -139,6 +144,7 @@ fun SearchScreen(
 @OptIn(ExperimentalLayoutApi::class)
 private fun androidx.compose.foundation.lazy.LazyListScope.discoverContent(
     store: SearchStore,
+    onOpenAnime: (Anime) -> Unit,
 ) {
     if (store.recent.isNotEmpty()) {
         item(key = "recent-header") {
@@ -183,6 +189,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.discoverContent(
                 anime = anime,
                 showStatus = true,
                 showProgress = anime.status == WatchStatus.WATCHING,
+                onClick = { onOpenAnime(anime) },
             )
         }
     }
@@ -200,6 +207,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.discoverContent(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.searchContent(
     store: SearchStore,
+    onOpenAnime: (Anime) -> Unit,
     onRetry: (String) -> Unit,
 ) {
     val term = store.query.trim()
@@ -247,6 +255,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchContent(
             anime = anime,
             showStatus = true,
             showProgress = anime.status == WatchStatus.WATCHING,
+            onClick = { onOpenAnime(anime) },
         )
     }
 }
