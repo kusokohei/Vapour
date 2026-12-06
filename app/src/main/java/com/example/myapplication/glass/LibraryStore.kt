@@ -14,7 +14,7 @@ class LibraryStore {
 
     var status by mutableStateOf(WatchStatus.PLANNED)
     var query by mutableStateOf("")
-    var sort by mutableStateOf(SortKey.TITLE)
+    var sort by mutableStateOf(LibrarySort.TITLE)
     var filters by mutableStateOf(LibraryFilters())
 
     var grid by mutableStateOf(true)

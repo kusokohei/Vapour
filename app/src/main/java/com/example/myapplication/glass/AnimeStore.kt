@@ -12,7 +12,7 @@ enum class WatchStatus(val label: String) {
     DROPPED("Dropped"),
 }
 
-enum class SortKey(val label: String) {
+enum class LibrarySort(val label: String) {
     TITLE("Title"),
     SCORE("Score"),
     POPULARITY("Popularity"),
@@ -69,7 +69,7 @@ object AnimeStore {
         offset: Int,
         limit: Int = PAGE_SIZE,
         query: String = "",
-        sort: SortKey = SortKey.TITLE,
+        sort: LibrarySort = LibrarySort.TITLE,
         filters: LibraryFilters = LibraryFilters(),
     ): Page {
         delay(700)
@@ -83,10 +83,10 @@ object AnimeStore {
         }
 
         val sorted = when (sort) {
-            SortKey.TITLE -> filtered.sortedBy { it.title.lowercase() }
-            SortKey.SCORE -> filtered.sortedByDescending { it.averageScore ?: 0 }
-            SortKey.POPULARITY -> filtered.sortedByDescending { it.popularity ?: 0 }
-            SortKey.ADDED -> filtered.sortedByDescending { it.id }
+            LibrarySort.TITLE -> filtered.sortedBy { it.title.lowercase() }
+            LibrarySort.SCORE -> filtered.sortedByDescending { it.averageScore ?: 0 }
+            LibrarySort.POPULARITY -> filtered.sortedByDescending { it.popularity ?: 0 }
+            LibrarySort.ADDED -> filtered.sortedByDescending { it.id }
         }
 
         val slice = sorted.drop(offset).take(limit)
