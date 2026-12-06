@@ -72,6 +72,9 @@ class LibraryTab internal constructor(
 
     val items = mutableStateListOf<Anime>()
 
+    /** Titles whose poster palette has already been requested by the screen. */
+    val prefetchedPalettes: MutableSet<String> = mutableSetOf()
+
     var total by mutableStateOf(0)
         private set
     var loading by mutableStateOf(false)
@@ -88,6 +91,10 @@ class LibraryTab internal constructor(
     var activeQuery: LibraryQuery? = null
         private set
 
+    /** True after a successful first page for [activeQuery], including an empty result. */
+    var hasLoaded by mutableStateOf(false)
+        private set
+
     private var generation = 0
 
     val isEmpty: Boolean get() = items.isEmpty()
@@ -96,20 +103,22 @@ class LibraryTab internal constructor(
     val canLoadMore: Boolean get() = !loading && !loadingMore && !endReached && items.isNotEmpty()
 
     suspend fun load(query: LibraryQuery, force: Boolean = false) {
-        if (!force && activeQuery == query && items.isNotEmpty()) return
+        if (!force && activeQuery == query && hasLoaded) return
+        if (!force && loading && activeQuery == query) return
 
         val changed = activeQuery != query
         if (changed) {
-            items.clear()
-            total = 0
+            // Keep the previous page visible while the new one resolves; the
+            // screen dims it with a slim progress line instead of flashing a
+            // full skeleton for every keystroke.
             endReached = false
             moreError = false
-            error = null
         }
         activeQuery = query
         loading = true
         loadingMore = false
-        if (changed) error = null
+        hasLoaded = false
+        error = null
 
         val token = ++generation
         try {
@@ -128,6 +137,7 @@ class LibraryTab internal constructor(
             endReached = items.size >= page.total
             moreError = false
             error = null
+            hasLoaded = true
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Throwable) {

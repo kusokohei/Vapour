@@ -67,6 +67,26 @@ object AnimeRepository {
         return all.firstOrNull { it.id == id }
     }
 
+    /**
+     * Cross-status search used by the Search tab. Titles whose name starts with
+     * the term rank above plain mentions, then scores break the tie.
+     */
+    suspend fun search(term: String, limit: Int = 60): List<Anime> {
+        delay(650)
+        val query = term.trim()
+        if (query.isEmpty()) return emptyList()
+        return all.asSequence()
+            .filter { it.matches(query) }
+            .sortedWith(
+                compareByDescending<Anime> { it.title.startsWith(query, ignoreCase = true) }
+                    .thenByDescending { it.title.contains(query, ignoreCase = true) }
+                    .thenByDescending { it.score }
+                    .thenBy { it.title },
+            )
+            .take(limit.coerceAtLeast(0))
+            .toList()
+    }
+
     fun byIdNow(id: String): Anime? = all.firstOrNull { it.id == id }
 
     /** Five curated top picks for the home spotlight, one per lead genre where possible. */
