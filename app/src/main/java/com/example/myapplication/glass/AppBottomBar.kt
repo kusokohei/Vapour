@@ -41,7 +41,7 @@ fun AppBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Gap.screen, bottom = Gap.screen + navBottom),
+            .padding(start = Gap.screen, end = Gap.screen, bottom = Gap.screen + navBottom),
     ) {
         Row(
             modifier = Modifier
