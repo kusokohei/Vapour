@@ -63,6 +63,15 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
     var detail by remember(anime.id) { mutableStateOf<AnimeDetail?>(null) }
     var expanded by remember(anime.id) { mutableStateOf(false) }
 
+    // Neutral first, then the anime's own colours, crossfaded by AppBackdrop.
+    var palette by remember(anime.id) {
+        mutableStateOf(PaletteExtractor.cached(anime.id.toString()) ?: AnimePalette.Neutral)
+    }
+
+    LaunchedEffect(anime.id) {
+        palette = PaletteExtractor.of(context, anime.id.toString(), anime.coverImageUrl)
+    }
+
     LaunchedEffect(anime.id) {
         val cache = File(context.filesDir, "detail_" + anime.id + ".json")
         val repo = AnimeDetailRepository()
@@ -85,7 +94,7 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
         }
     }
 
-    Backdrop {
+    AppBackdrop(palette) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -141,7 +150,7 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
                         modifier = Modifier
                             .size(width = 40.dp, height = 3.dp)
                             .clip(CircleShape)
-                            .background(Ink.Accent),
+                            .background(palette.accent),
                     )
                 }
             }
@@ -150,23 +159,23 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = Gap.screen),
                 verticalArrangement = Arrangement.spacedBy(Gap.between),
             ) {
-                ScoreCard(anime)
+                ScoreCard(anime, palette)
 
-                SectionCard(title = "Rankings") {
+                SectionCard(title = "Rankings", palette = palette) {
                     val cells = rankCells(detail?.rankings.orEmpty())
                     Column(verticalArrangement = Arrangement.spacedBy(Gap.grid)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(Gap.grid)) {
-                            RankTile(cells[0], Modifier.weight(1f))
-                            RankTile(cells[1], Modifier.weight(1f))
+                            RankTile(cells[0], palette, Modifier.weight(1f))
+                            RankTile(cells[1], palette, Modifier.weight(1f))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(Gap.grid)) {
-                            RankTile(cells[2], Modifier.weight(1f))
-                            RankTile(cells[3], Modifier.weight(1f))
+                            RankTile(cells[2], palette, Modifier.weight(1f))
+                            RankTile(cells[3], palette, Modifier.weight(1f))
                         }
                     }
                 }
 
-                SectionCard(title = "Details") {
+                SectionCard(title = "Details", palette = palette) {
                     detailFacts(anime).forEachIndexed { index, fact ->
                         if (index > 0) Spacer(Modifier.height(8.dp))
                         InfoRow(label = fact.first, value = fact.second)
@@ -195,7 +204,7 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
                     }
                 }
 
-                SectionCard(title = "Synopsis") {
+                SectionCard(title = "Synopsis", palette = palette) {
                     Text(
                         text = cleanDescription(anime.description),
                         style = Type.body,
@@ -207,12 +216,12 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
                     Text(
                         text = if (expanded) "Show less" else "Show more",
                         style = Type.meta.copy(fontWeight = FontWeight.SemiBold),
-                        color = Ink.Accent,
+                        color = palette.accent,
                         modifier = Modifier.clickable { expanded = !expanded },
                     )
                 }
 
-                SectionCard(title = "Genres") {
+                SectionCard(title = "Genres", palette = palette) {
                     ChipFlow {
                         anime.genres.forEach { genre -> PillChip(genre) }
                     }
@@ -220,13 +229,13 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
 
                 val tags = detail?.tags.orEmpty()
                 if (tags.isNotEmpty()) {
-                    SectionCard(title = "Tags") {
+                    SectionCard(title = "Tags", palette = palette) {
                         ChipFlow {
                             tags.take(8).forEach { tag ->
-                                FillChip(label = tag.name, percent = tag.rank)
+                                FillChip(label = tag.name, percent = tag.rank, tint = palette.accent)
                             }
                             if (tags.size > 8) {
-                                PillChip("More (" + (tags.size - 8) + ")", accent = true)
+                                PillChip("More (" + (tags.size - 8) + ")", accent = true, tint = palette.accent)
                             }
                         }
                     }
@@ -234,11 +243,11 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
 
                 val studios = detail?.studios.orEmpty().distinct()
                 if (studios.isNotEmpty()) {
-                    SectionCard(title = "Studios") {
+                    SectionCard(title = "Studios", palette = palette) {
                         ChipFlow {
                             studios.take(4).forEach { studio -> PillChip(studio) }
                             if (studios.size > 4) {
-                                PillChip("More (" + (studios.size - 4) + ")", accent = true)
+                                PillChip("More (" + (studios.size - 4) + ")", accent = true, tint = palette.accent)
                             }
                         }
                     }
@@ -251,12 +260,13 @@ fun DetailScreen(anime: Anime, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ScoreCard(anime: Anime) {
-    GlassCard {
+private fun ScoreCard(anime: Anime, palette: AnimePalette) {
+    GlassCard(palette = palette) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BlobRing(
                 text = anime.averageScore?.let { score(it) } ?: "-",
                 size = 72.dp,
+                color = palette.accent,
             )
             Spacer(Modifier.width(20.dp))
             Column {
@@ -275,7 +285,7 @@ private fun ScoreCard(anime: Anime) {
 }
 
 @Composable
-private fun RankTile(cell: RankCell, modifier: Modifier = Modifier) {
+private fun RankTile(cell: RankCell, palette: AnimePalette, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clip(TileShape)
@@ -286,15 +296,13 @@ private fun RankTile(cell: RankCell, modifier: Modifier = Modifier) {
         BlobRing(
             text = cell.place,
             size = 52.dp,
-            color = if (cell.ranked) Ink.Accent else Ink.AccentDim,
+            color = if (cell.ranked) palette.accent else Ink.AccentDim,
             textStyle = Type.caption.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp),
         )
         Spacer(Modifier.width(12.dp))
         Column {
             Text(cell.kind.uppercase(), style = Type.overline, color = Ink.TextMuted)
             Spacer(Modifier.height(4.dp))
-            Text(cell.place, style = Type.value, color = Ink.TextPrimary)
-            Spacer(Modifier.height(2.dp))
             Text(cell.caption, style = Type.caption, color = Ink.TextMuted)
         }
     }

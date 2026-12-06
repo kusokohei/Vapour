@@ -71,13 +71,15 @@ fun Modifier.glass(
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
+    palette: AnimePalette? = null,
     contentPadding: Dp = Gap.card,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .glass()
+            .then(if (palette != null) Modifier.glass(palette) else Modifier.glass())
+            .innerTopHighlight()
             .padding(contentPadding),
         content = content,
     )
@@ -87,9 +89,10 @@ fun GlassCard(
 fun SectionCard(
     title: String?,
     modifier: Modifier = Modifier,
+    palette: AnimePalette? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    GlassCard(modifier = modifier) {
+    GlassCard(modifier = modifier, palette = palette) {
         if (title != null) {
             // Card titles are always the quiet uppercase label, never a heading.
             Text(title.uppercase(), style = Type.overline, color = Ink.TextMuted)

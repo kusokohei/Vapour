@@ -83,6 +83,7 @@ private fun AppRoot(viewModel: HomeViewModel = viewModel()) {
     var open by remember { mutableStateOf<Anime?>(null) }
     var tab by rememberSaveable { mutableStateOf(0) }
     var picked by remember { mutableStateOf<Anime?>(null) }
+    var genre by remember { mutableStateOf("") }
 
     val list = (state as? HomeUiState.Success)?.anime.orEmpty()
 
@@ -103,10 +104,15 @@ private fun AppRoot(viewModel: HomeViewModel = viewModel()) {
                 Tabs(
                     state = state,
                     tab = tab,
+                    genre = genre,
                     onTab = { tab = it },
                     onOpen = { open = it },
                     onShuffle = { picked = chooseRandom(list, null) },
                     onRetry = { viewModel.retry() },
+                    onGenre = { name ->
+                        genre = name
+                        tab = 1
+                    },
                 )
             }
         }
@@ -130,10 +136,12 @@ private fun AppRoot(viewModel: HomeViewModel = viewModel()) {
 private fun Tabs(
     state: HomeUiState,
     tab: Int,
+    genre: String,
     onTab: (Int) -> Unit,
     onOpen: (Anime) -> Unit,
     onShuffle: () -> Unit,
     onRetry: () -> Unit,
+    onGenre: (String) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         when (state) {
@@ -145,9 +153,10 @@ private fun Tabs(
                     userName = HomeViewModel.USER_NAME,
                     onOpen = onOpen,
                     onShuffle = onShuffle,
+                    onGenre = onGenre,
                 )
             } else {
-                LibraryScreen(all = state.anime, onOpen = onOpen)
+                LibraryScreen(initialQuery = genre, onOpen = onOpen)
             }
         }
 

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 fun PillChip(
     label: String,
     accent: Boolean = false,
+    tint: Color = Ink.Accent,
     leadingIcon: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -50,7 +51,7 @@ fun PillChip(
                 scaleY = scale
             }
             .clip(ChipShape)
-            .background(if (accent) Ink.AccentSoft else Ink.ChipFill)
+            .background(if (accent) tint.copy(alpha = 0.14f) else Ink.ChipFill)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -72,14 +73,14 @@ fun PillChip(
         Text(
             text = label,
             style = Type.chip,
-            color = if (accent) Ink.Accent else Ink.TextPrimary,
+            color = if (accent) tint else Ink.TextPrimary,
         )
     }
 }
 
 /** A pill whose background fills to the tag percentage, with a visible edge. */
 @Composable
-fun FillChip(label: String, percent: Int) {
+fun FillChip(label: String, percent: Int, tint: Color = Ink.Accent) {
     val target = (percent.coerceIn(0, 100)) / 100f
     val fill by animateFloatAsState(
         targetValue = target,
@@ -94,10 +95,10 @@ fun FillChip(label: String, percent: Int) {
             .drawBehind {
                 val w = size.width * fill
                 val edge = 1.dp.toPx()
-                drawRect(Ink.ChipFillHigh, size = Size(w, size.height))
+                drawRect(tint.copy(alpha = 0.22f), size = Size(w, size.height))
                 // The boundary line is what makes the fill readable as a percentage.
                 drawRect(
-                    color = Ink.Accent.copy(alpha = 0.55f),
+                    color = tint.copy(alpha = 0.55f),
                     size = Size(edge, size.height),
                     topLeft = Offset(w - edge / 2f, 0f),
                 )

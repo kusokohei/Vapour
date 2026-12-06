@@ -23,7 +23,17 @@ data class AnimePalette(
     val glow: Color,
     val wash: Color,
     val seed: Color,
-)
+) {
+    companion object {
+        /** What a page shows before extraction finishes. */
+        val Neutral = AnimePalette(
+            accent = Ink.Accent,
+            glow = Ink.Accent.copy(alpha = 0.22f),
+            wash = Ink.BgTop,
+            seed = Ink.Accent,
+        )
+    }
+}
 
 /**
  * Derives a palette from a poster and caches it by anime id. Extraction is capped
