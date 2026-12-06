@@ -40,7 +40,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.vapour.data.AnimePalette
+import com.vapour.data.DemoData
 import com.vapour.data.PaletteExtractor
+import com.vapour.data.WatchStatus
 import com.vapour.theme.ImageShape
 import com.vapour.theme.TextMuted
 import com.vapour.theme.TextPrimary
@@ -86,6 +88,7 @@ private fun FoundationPreview() {
     val sample = samples[index]
     var palette by remember { mutableStateOf(PaletteExtractor.fallback(sample.first)) }
     val context = LocalContext.current
+    val counts = remember { DemoData.animes.groupingBy { it.status }.eachCount() }
 
     LaunchedEffect(sample.first) {
         palette = PaletteExtractor.of(context, sample.first, sample.second)
@@ -116,6 +119,14 @@ private fun FoundationPreview() {
                         text = "Palette and glass foundation",
                         style = VapourText.meta,
                         color = TextSecondary,
+                    )
+                    Text(
+                        text = "${counts[WatchStatus.PLANNED] ?: 0} planned · " +
+                            "${counts[WatchStatus.WATCHING] ?: 0} watching · " +
+                            "${counts[WatchStatus.COMPLETED] ?: 0} completed · " +
+                            "${counts[WatchStatus.DROPPED] ?: 0} dropped",
+                        style = VapourText.caption,
+                        color = TextMuted,
                     )
                 }
                 Box(
