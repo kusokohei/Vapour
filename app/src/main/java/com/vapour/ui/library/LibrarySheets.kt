@@ -90,7 +90,7 @@ fun FilterSheet(
         contentColor = TextPrimary,
         scrimColor = BgBottom.copy(alpha = 0.72f),
         dragHandle = null,
-        windowInsets = WindowInsets(0, 0, 0, 0),
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         Column(
             modifier = Modifier
@@ -272,7 +272,7 @@ fun SortSheet(
         contentColor = TextPrimary,
         scrimColor = BgBottom.copy(alpha = 0.72f),
         dragHandle = null,
-        windowInsets = WindowInsets(0, 0, 0, 0),
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         Column(
             modifier = Modifier
