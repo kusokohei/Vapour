@@ -6,22 +6,26 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,129 +35,89 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.Anime
+import com.example.myapplication.glass.AppBottomBar
+import com.example.myapplication.glass.AppTheme
+import com.example.myapplication.glass.Backdrop
+import com.example.myapplication.glass.CardShape
+import com.example.myapplication.glass.DetailScreen
+import com.example.myapplication.glass.Gap
+import com.example.myapplication.glass.GlassCard
+import com.example.myapplication.glass.HomeScreen
+import com.example.myapplication.glass.ImageShape
+import com.example.myapplication.glass.Ink
+import com.example.myapplication.glass.LibraryScreen
+import com.example.myapplication.glass.ShuffleSheet
+import com.example.myapplication.glass.TileShape
+import com.example.myapplication.glass.Type
+import com.example.myapplication.glass.chooseRandom
 import com.example.myapplication.ui.HomeUiState
 import com.example.myapplication.ui.HomeViewModel
-import com.example.myapplication.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The UI is always dark, so the system bars always need light icons.
+        // Always dark, so the system bars keep light icons over transparent glass.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         setContent {
-            MyApplicationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    HomeScreen(modifier = Modifier.padding(innerPadding))
-                }
+            AppTheme {
+                AppRoot()
             }
         }
     }
 }
 
 @Composable
-fun HomeScreen(
-    modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel(),
-) {
+private fun AppRoot(viewModel: HomeViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Navigation: null means the tabs, a value means that entry is open.
-    var selectedAnime by remember { mutableStateOf<Anime?>(null) }
-    var tab by rememberSaveable { mutableStateOf(VapourTab.HOME) }
-
-    // Search/sort/filter live up here, so they survive opening a detail screen.
-    var query by rememberSaveable { mutableStateOf("") }
-    var sortBy by rememberSaveable { mutableStateOf(SortBy.TITLE) }
-    var genre by rememberSaveable { mutableStateOf<String?>(null) }
-
-    // The shuffle sheet sits above everything, so it works from either tab.
+    var open by remember { mutableStateOf<Anime?>(null) }
+    var tab by rememberSaveable { mutableStateOf(0) }
     var picked by remember { mutableStateOf<Anime?>(null) }
+
     val list = (state as? HomeUiState.Success)?.anime.orEmpty()
 
-    // The phone back button closes the sheet first, then the detail screen.
-    BackHandler(enabled = picked != null || selectedAnime != null) {
-        if (picked != null) picked = null else selectedAnime = null
+    // Back closes the shuffled sheet first, then the detail page.
+    BackHandler(enabled = picked != null || open != null) {
+        if (picked != null) picked = null else open = null
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        AnimatedContent(
-            targetState = selectedAnime,
-            transitionSpec = {
-                (fadeIn(tween(durationMillis = 220)) +
-                    slideInHorizontally(animationSpec = tween(durationMillis = 300)) { it / 10 })
-                    .togetherWith(fadeOut(tween(durationMillis = 160)))
-            },
-            label = "screen",
+    Box(modifier = Modifier.fillMaxSize()) {
+        Crossfade(
+            targetState = open,
+            animationSpec = tween(durationMillis = 220),
+            label = "route",
         ) { detail ->
             if (detail != null) {
-                AnimeDetailScreen(
-                    anime = detail,
-                    onBack = { selectedAnime = null },
-                )
+                DetailScreen(anime = detail, onBack = { open = null })
             } else {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        when (val current = state) {
-                            is HomeUiState.Loading -> FeedSkeleton()
-                            is HomeUiState.Error -> CenterBox {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = "Couldn't load your list.\n" + current.message,
-                                        color = MaterialTheme.colorScheme.error,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                    Spacer(Modifier.height(16.dp))
-                                    Button(onClick = { viewModel.retry() }) {
-                                        Text("Retry")
-                                    }
-                                }
-                            }
-                            is HomeUiState.Success -> when (tab) {
-                                VapourTab.HOME -> FeedScreen(
-                                    all = current.anime,
-                                    userName = HomeViewModel.USER_NAME,
-                                    onAnimeClick = { selectedAnime = it },
-                                )
-                                VapourTab.LIBRARY -> BrowseScreen(
-                                    all = current.anime,
-                                    query = query,
-                                    onQueryChange = { query = it },
-                                    sortBy = sortBy,
-                                    onSortChange = { sortBy = it },
-                                    genre = genre,
-                                    onGenreChange = { genre = it },
-                                    onAnimeClick = { selectedAnime = it },
-                                )
-                            }
-                        }
-                    }
-
-                    if (state is HomeUiState.Success) {
-                        VapourBottomBar(
-                            selected = tab,
-                            onSelect = { tab = it },
-                            onShuffle = { picked = chooseRandom(list, null) },
-                        )
-                    }
-                }
+                Tabs(
+                    state = state,
+                    tab = tab,
+                    onTab = { tab = it },
+                    onOpen = { open = it },
+                    onShuffle = { picked = chooseRandom(list, null) },
+                    onRetry = { viewModel.retry() },
+                )
             }
         }
 
         picked?.let { choice ->
-            AnimePicker(
+            ShuffleSheet(
                 anime = choice,
-                onShuffle = { picked = chooseRandom(list, choice) },
+                onAgain = { picked = chooseRandom(list, choice) },
                 onOpen = {
                     picked = null
-                    selectedAnime = choice
+                    open = choice
                 },
                 onDismiss = { picked = null },
             )
@@ -161,15 +125,121 @@ fun HomeScreen(
     }
 }
 
-/** Keeps the loading and error states centred on screen. */
+/** Both tabs share one bottom bar, so the bar never fades during navigation. */
 @Composable
-private fun CenterBox(content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        content()
+private fun Tabs(
+    state: HomeUiState,
+    tab: Int,
+    onTab: (Int) -> Unit,
+    onOpen: (Anime) -> Unit,
+    onShuffle: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (state) {
+            is HomeUiState.Loading -> LoadingState()
+            is HomeUiState.Error -> ErrorState(state.message, onRetry)
+            is HomeUiState.Success -> if (tab == 0) {
+                HomeScreen(
+                    all = state.anime,
+                    userName = HomeViewModel.USER_NAME,
+                    onOpen = onOpen,
+                    onShuffle = onShuffle,
+                )
+            } else {
+                LibraryScreen(all = state.anime, onOpen = onOpen)
+            }
+        }
+
+        if (state is HomeUiState.Success) {
+            AppBottomBar(
+                selected = tab,
+                onSelect = onTab,
+                onShuffle = onShuffle,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+    }
+}
+
+/** Three pulsing plates in the shape of the home page while the list loads. */
+@Composable
+private fun LoadingState() {
+    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 900), RepeatMode.Reverse),
+        label = "pulseAlpha",
+    )
+
+    Backdrop {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 96.dp, start = Gap.screen, end = Gap.screen),
+            verticalArrangement = Arrangement.spacedBy(Gap.between),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.45f)
+                    .height(28.dp)
+                    .clip(TileShape)
+                    .background(Ink.TileFill)
+                    .graphicsLayer { alpha = pulse },
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 10f)
+                    .clip(CardShape)
+                    .background(Ink.TileFill)
+                    .graphicsLayer { alpha = pulse },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(3) {
+                    Box(
+                        modifier = Modifier
+                            .width(104.dp)
+                            .aspectRatio(2f / 3f)
+                            .clip(ImageShape)
+                            .background(Ink.TileFill)
+                            .graphicsLayer { alpha = pulse },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorState(message: String, onRetry: () -> Unit) {
+    Backdrop {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            GlassCard {
+                Text("Couldn't load your list.", style = Type.value, color = Ink.TextPrimary)
+                Spacer(Modifier.height(8.dp))
+                Text(message, style = Type.body, color = Ink.TextSecondary)
+                Spacer(Modifier.height(20.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Ink.Warm)
+                        .clickable(onClick = onRetry)
+                        .padding(horizontal = 28.dp, vertical = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Retry",
+                        style = Type.chip.copy(fontWeight = FontWeight.SemiBold),
+                        color = Ink.OnWarm,
+                    )
+                }
+            }
+        }
     }
 }
