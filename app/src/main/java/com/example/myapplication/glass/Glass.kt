@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -134,6 +135,42 @@ fun InfoTile(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 /** Fade and lift a card into place, staggered by its position in the page. */
+/**
+ * The lit card treatment: a tinted ambient shadow, a vertical white veil, the
+ * anime wash, and a border that is brighter at the top-left than the bottom-right.
+ * The shadow is drawn by the graphics layer and is silently skipped below API 28.
+ */
+fun Modifier.glass(palette: AnimePalette, shape: Shape = CardShape): Modifier = this
+    .graphicsLayer {
+        this.shape = shape
+        shadowElevation = 20.dp.toPx()
+        ambientShadowColor = palette.glow
+        spotShadowColor = palette.glow
+    }
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(Ink.GlassTop, Ink.GlassBottom)))
+    .background(palette.wash.copy(alpha = 0.10f))
+    .border(
+        width = 1.dp,
+        brush = Brush.linearGradient(listOf(Ink.BorderBright, Ink.BorderDim)),
+        shape = shape,
+    )
+
+/** A 1dp specular rim along the top inner edge, brighter in the middle. */
+fun Modifier.innerTopHighlight(): Modifier = this.drawWithContent {
+    drawContent()
+    val inset = 18.dp.toPx()
+    drawLine(
+        brush = Brush.horizontalGradient(
+            0f to Color.Transparent,
+            0.5f to Color.White.copy(alpha = 0.14f),
+            1f to Color.Transparent,
+        ),
+        start = Offset(inset, 1.dp.toPx()),
+        end = Offset(size.width - inset, 1.dp.toPx()),
+        strokeWidth = 1.dp.toPx(),
+    )
+}
 @Composable
 fun Reveal(index: Int, content: @Composable () -> Unit) {
     val progress = remember { Animatable(0f) }

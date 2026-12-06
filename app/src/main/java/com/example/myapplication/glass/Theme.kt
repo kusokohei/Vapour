@@ -1,5 +1,7 @@
 package com.example.myapplication.glass
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -21,6 +23,10 @@ object Ink {
     val Glow = Color(0xFF2E4370)
     val GlassFill = Color.White.copy(alpha = 0.05f)
     val GlassBorder = Color.White.copy(alpha = 0.09f)
+    val GlassTop = Color.White.copy(alpha = 0.075f)
+    val GlassBottom = Color.White.copy(alpha = 0.03f)
+    val BorderBright = Color.White.copy(alpha = 0.16f)
+    val BorderDim = Color.White.copy(alpha = 0.04f)
     val TileFill = Color.White.copy(alpha = 0.06f)
     val ChipFill = Color.White.copy(alpha = 0.06f)
     val ChipFillHigh = Color.White.copy(alpha = 0.10f)
@@ -32,6 +38,15 @@ object Ink {
     val AccentSoft = Accent.copy(alpha = 0.14f)
     val Warm = Color(0xFFF0B27A)
     val OnWarm = Color(0xFF1A1208)
+}
+
+/** One spring and four durations, used everywhere. */
+object Motion {
+    val springy = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow)
+    const val press = 150
+    const val state = 250
+    const val expand = 400
+    const val palette = 600
 }
 
 val CardShape = RoundedCornerShape(28.dp)
@@ -69,6 +84,12 @@ object Type {
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 28.sp,
+    )
+    val screenTitle = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
     )
     val sectionTitle = TextStyle(
         fontFamily = FontFamily.SansSerif,
