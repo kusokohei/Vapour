@@ -97,6 +97,16 @@ object AnimeStore {
         )
     }
 
+    /** Immediate count for the filter sheet; no delay, no coroutine. */
+    fun countMatching(status: WatchStatus, query: String, filters: LibraryFilters): Int =
+        all.count { anime ->
+            statusOf(anime.id) == status &&
+                (query.isBlank() || anime.title.contains(query, ignoreCase = true)) &&
+                (filters.genres.isEmpty() || anime.genres.any { it in filters.genres }) &&
+                (filters.formats.isEmpty() || (anime.format != null && anime.format in filters.formats)) &&
+                (filters.years.isEmpty() || (anime.seasonYear != null && anime.seasonYear in filters.years))
+        }
+
     suspend fun byId(id: Int): Anime? = all.firstOrNull { it.id == id }
 
     /** Five covers for the spotlight, best scored first and requiring a wide image. */

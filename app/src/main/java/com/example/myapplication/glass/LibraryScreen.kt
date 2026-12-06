@@ -46,6 +46,8 @@ fun LibraryScreen(initialQuery: String = "", onOpen: (Anime) -> Unit) {
     val store = remember { LibraryStore() }
     val gridState = rememberLazyGridState()
     var queryInput by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
+    var showFilters by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(store.status, store.sort) {
         gridState.scrollToItem(0)
@@ -95,6 +97,7 @@ fun LibraryScreen(initialQuery: String = "", onOpen: (Anime) -> Unit) {
             item(span = { GridItemSpan(maxLineSpan) }) { LibraryTabs(store) }
             item(span = { GridItemSpan(maxLineSpan) }) { SearchField(queryInput) { queryInput = it } }
             item(span = { GridItemSpan(maxLineSpan) }) { SortRow(store) }
+            item(span = { GridItemSpan(maxLineSpan) }) { FiltersBar(store) { showFilters = true } }
 
             items(store.items, key = { it.id }, contentType = { "poster" }) { anime ->
                 PosterCard(
@@ -123,6 +126,20 @@ fun LibraryScreen(initialQuery: String = "", onOpen: (Anime) -> Unit) {
             }
 
             item(span = { GridItemSpan(maxLineSpan) }, key = "footer") { LibraryFooter(store) }
+        }
+
+        if (showFilters) {
+            FilterSheet(
+                status = store.status,
+                initial = store.filters,
+                query = store.query,
+                onDismiss = { showFilters = false },
+                onApply = { next ->
+                    store.filters = next
+                    showFilters = false
+                    scope.launch { store.refresh() }
+                },
+            )
         }
     }
 }
@@ -201,4 +218,26 @@ private fun LibraryFooter(store: LibraryStore) {
 @Composable
 private fun SkeletonCell() {
     Box(Modifier.fillMaxWidth().height(168.dp).clip(ImageShape).background(Ink.ChipFill))
+}
+
+@Composable
+private fun FiltersBar(store: LibraryStore, onOpen: () -> Unit) {
+    val active = store.filters.genres.size + store.filters.formats.size + store.filters.years.size
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PillChip(
+            label = if (active == 0) "Filters" else "Filters " + active,
+            accent = active > 0,
+            onClick = onOpen,
+        )
+        if (active > 0) {
+            Text(
+                text = if (active == 1) "1 active" else active.toString() + " active",
+                style = Type.caption,
+                color = Ink.TextMuted,
+            )
+        }
+    }
 }
