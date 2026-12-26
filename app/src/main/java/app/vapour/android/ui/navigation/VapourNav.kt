@@ -47,6 +47,7 @@ import app.vapour.android.ui.screens.details.TrailerPlayerScreen
 import app.vapour.android.ui.screens.discover.DiscoverScreen
 import app.vapour.android.ui.screens.library.LibraryScreen
 import app.vapour.android.ui.screens.notifications.NotificationSettingsScreen
+import app.vapour.android.ui.screens.plan.PlanScreen
 import app.vapour.android.ui.screens.profile.ProfileCustomizeScreen
 import app.vapour.android.ui.screens.profile.ProfileScreen
 import app.vapour.android.ui.screens.recommendations.RecommendationsScreen
@@ -71,6 +72,7 @@ sealed class Route(val path: String) {
     data object Appearance : Route("appearance")
     data object Calendar : Route("calendar")
     data object Recommendations : Route("recommendations")
+    data object Plan : Route("plan")
     data object Collections : Route("collections")
     data object CollectionDetail : Route("collection/{collectionId}") {
         fun create(collectionId: Long): String = "collection/$collectionId"
@@ -179,6 +181,7 @@ fun VapourAppShell(
                     onOpenAnime = { id -> navController.navigate(Route.AnimeDetails.create(id)) },
                     onOpenDiscover = { navController.navigateTab(Route.Discover.path) },
                     onOpenCollections = { navController.navigate(Route.Collections.path) },
+                    onOpenPlan = { navController.navigate(Route.Plan.path) },
                 )
             }
             composable(Route.Calendar.path) {
@@ -259,6 +262,12 @@ fun VapourAppShell(
             }
             composable(Route.Recommendations.path) {
                 RecommendationsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAnime = { id -> navController.navigate(Route.AnimeDetails.create(id)) },
+                )
+            }
+            composable(Route.Plan.path) {
+                PlanScreen(
                     onBack = { navController.popBackStack() },
                     onOpenAnime = { id -> navController.navigate(Route.AnimeDetails.create(id)) },
                 )

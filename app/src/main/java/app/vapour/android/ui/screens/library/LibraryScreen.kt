@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -80,6 +81,8 @@ import app.vapour.android.domain.model.LibraryItem
 import app.vapour.android.domain.model.LibraryQuery
 import app.vapour.android.domain.model.LibrarySort
 import app.vapour.android.domain.model.TrackingStatus
+import app.vapour.android.ui.screens.plan.watchPlanRowSummary
+import app.vapour.android.ui.components.AniActionRow
 import app.vapour.android.ui.components.AniListPosterImage
 import app.vapour.android.ui.components.AniPrimaryButton
 import app.vapour.android.ui.components.AniProgressBar
@@ -112,6 +115,7 @@ fun LibraryScreen(
     onOpenAnime: (Long) -> Unit,
     onOpenDiscover: () -> Unit,
     onOpenCollections: () -> Unit,
+    onOpenPlan: () -> Unit,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -275,6 +279,15 @@ fun LibraryScreen(
                             onIncrement = { viewModel.incrementEpisode(item.anime.id) },
                         )
                     }
+                }
+
+                item(key = "lib_plan", span = { GridItemSpan(maxLineSpan) }) {
+                    AniActionRow(
+                        title = "Watch Plan",
+                        subtitle = watchPlanRowSummary(counts.planning, counts.watching),
+                        icon = Icons.Rounded.Timelapse,
+                        onClick = onOpenPlan,
+                    )
                 }
 
                 item(key = "lib_collections", span = { GridItemSpan(maxLineSpan) }) {
