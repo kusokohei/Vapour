@@ -5,25 +5,40 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Single-colour AniBasic mark for themed (monochrome) launcher icons; the system tints it. -->
-    <path
-        android:pathData="M54,34 L37.5,77"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="8"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M54,34 L70.5,77"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="8"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M43.5,64 L64.5,64"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="7"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,53 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+    <!-- Single-colour Vapour flower for themed (monochrome) launcher icons; the system tints it. -->
+    <group android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="0.8"
+            android:pathData="M54,54 C45.73,48.49 38.57,36.91 44.63,28.09 C48.49,24.24 52.62,25.34 54,30.30 C55.38,25.34 59.51,24.24 63.37,28.09 C69.43,36.91 62.27,48.49 54,54 Z" />
+    </group>
+    <group android:rotation="72" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="0.8"
+            android:pathData="M54,54 C45.73,48.49 38.57,36.91 44.63,28.09 C48.49,24.24 52.62,25.34 54,30.30 C55.38,25.34 59.51,24.24 63.37,28.09 C69.43,36.91 62.27,48.49 54,54 Z" />
+    </group>
+    <group android:rotation="144" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="0.8"
+            android:pathData="M54,54 C45.73,48.49 38.57,36.91 44.63,28.09 C48.49,24.24 52.62,25.34 54,30.30 C55.38,25.34 59.51,24.24 63.37,28.09 C69.43,36.91 62.27,48.49 54,54 Z" />
+    </group>
+    <group android:rotation="216" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="0.8"
+            android:pathData="M54,54 C45.73,48.49 38.57,36.91 44.63,28.09 C48.49,24.24 52.62,25.34 54,30.30 C55.38,25.34 59.51,24.24 63.37,28.09 C69.43,36.91 62.27,48.49 54,54 Z" />
+    </group>
+    <group android:rotation="288" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="0.8"
+            android:pathData="M54,54 C45.73,48.49 38.57,36.91 44.63,28.09 C48.49,24.24 52.62,25.34 54,30.30 C55.38,25.34 59.51,24.24 63.37,28.09 C69.43,36.91 62.27,48.49 54,54 Z" />
+    </group>
 </vector>
