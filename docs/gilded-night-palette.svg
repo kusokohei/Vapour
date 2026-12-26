@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 92" width="760" height="92" role="img" aria-label="Gilded Night palette">
+  <rect x="0.5" y="0.5" width="759" height="91" rx="18" fill="#0B0E12" stroke="#F2CE7A" stroke-opacity=".18"/>
+  <rect x="24" y="18" width="106" height="38" rx="10" fill="#0B0E12" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text x="77" y="76" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#AAB3BE">Canvas · #0B0E12</text>
+  <rect x="146" y="18" width="106" height="38" rx="10" fill="#151E28" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text x="199" y="76" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#AAB3BE">Surface · #151E28</text>
+  <rect x="268" y="18" width="106" height="38" rx="10" fill="#F2CE7A" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text x="321" y="76" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#AAB3BE">Gold · #F2CE7A</text>
+  <rect x="390" y="18" width="106" height="38" rx="10" fill="#F4F2EC" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text x="443" y="76" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#AAB3BE">Porcelain · #F4F2EC</text>
+  <rect x="512" y="18" width="106" height="38" rx="10" fill="#AAB3BE" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text x="565" y="76" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#AAB3BE">Muted · #AAB3BE</text>
+  <rect x="634" y="18" width="106" height="38" rx="10" fill="#72C6A1" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text x="687" y="76" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#AAB3BE">Success · #72C6A1</text>
+</svg>

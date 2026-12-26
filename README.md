@@ -1,52 +1,42 @@
-# Vapour
+<div align="center">
+  <img src="docs/vapour-mark.svg" width="112" height="112" alt="Vapour five-petal flower mark" />
+  <h1>Vapour</h1>
+  <p><strong>Your anime. Your journey.</strong></p>
+  <p>An offline-first anime discovery and tracking app for Android.<br/>
+  AniList, MyAnimeList and Kitsu behind one library, wrapped in <strong>Gilded Night</strong>.</p>
+  <p>
+    <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white&style=flat-square" />
+    <img alt="Kotlin 2.2" src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white&style=flat-square" />
+    <img alt="Jetpack Compose" src="https://img.shields.io/badge/Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" />
+    <img alt="Version 2.7.5" src="https://img.shields.io/badge/version-2.7.5-F2CE7A?style=flat-square&labelColor=0B0E12" />
+    <a href="https://github.com/kusokohei/Vapour/actions/workflows/build-apk.yml"><img alt="Build workflow" src="https://github.com/kusokohei/Vapour/actions/workflows/build-apk.yml/badge.svg?branch=main&style=flat-square" /></a>
+  </p>
+</div>
 
-**Your anime. Your journey.**
+## What it does
 
-Vapour is a native Android anime discovery and tracking app built with Kotlin, Jetpack Compose and Material 3, wrapped in the **Gilded Night** design language. It brings **AniList**, **MyAnimeList** and **Kitsu** together behind one domain model and an offline-first Room database. Posters are resolved from AniList only (MAL and Kitsu titles are matched to their AniList cover), and AniList sign-in happens inside the app.
+| | |
+|:--|:--|
+| **Discover** | Featured hero, Continue Watching, trending and seasonal rails, plus a For You feed tuned to your library. |
+| **Search** | Debounced search across AniList, MyAnimeList and Kitsu with filters, genre chips, suggestions and live tracking badges. |
+| **Library** | Stats, filters, sorting, grid/list views, progress and status badges — offline-first in Room. |
+| **Calendar** | Airing schedule in local time with Month, Week and Upcoming views and a next-episode countdown. |
+| **Details & credits** | Artwork hero, synopsis, trailers, related titles, characters, staff and studios in one place. |
+| **Recommendations & collections** | Explainable on-device picks, plus custom collections with covers, accents and manual ordering. |
+| **Notifications & activity** | WorkManager airing and watchlist reminders, quiet hours, streaks and watch-time insights. |
+| **Profile & appearance** | Editable profile, connected accounts, sync history, and a studio for themes, accents and motion. |
 
-- **Visible brand:** Vapour
-- **Application ID / namespace:** `app.anibasic.android` (kept unchanged for installs, stored data and signing identity)
-- **Version:** 2.7.5 (versionCode 24)
+## Gilded Night
 
-The AniBasic technical identifiers (package, database name, URI scheme, signing alias and release artifact prefix) are intentionally preserved.
+<p align="center"><img src="docs/gilded-night-palette.svg" width="760" alt="Gilded Night palette: Canvas #0B0E12, Surface #151E28, Gold #F2CE7A, Porcelain #F4F2EC, Muted #AAB3BE, Success #72C6A1" /></p>
 
-## Features
+A calm, nocturnal reading environment: deep charcoal canvas, a restrained champagne-gold accent and selective glass for floating chrome. Poppins for headings and Roboto for body text, both bundled under the SIL Open Font License.
 
-| Area | What it does |
-|---|---|
-| **Discover** | Featured hero, Continue Watching, Trending, This Season, All-Time Popular, Recently Updated, a For You rail ranked by library genre affinity, and a Recommended for you entry. Section order and visibility are configurable. |
-| **Search** | Debounced search across AniList, MyAnimeList and Kitsu with recent searches, suggestions, genre chips, filters, lazy pagination and real tracking badges. |
-| **Library** | Personal collection with stats, in-library search, status filters, sorting, grid/list toggle, progress and status badges, plus custom collections. |
-| **Calendar** | Airing calendar for titles in Watching, built from AniList schedules in local time, with Month / Week / Upcoming views, next-episode countdown, title filter, hide/unhide, offline cache and refresh. |
-| **Details** | Artwork hero, formatted synopsis, trailer card (toggleable in Settings), related-anime rail, credits for authors, studios, characters and staff, tracking controls, episode jump, rating, favourites and notes. |
-| **Staff & Credits** | Main Staff / Cast / Production segments, featured staff, portraits or initials, language-labelled voice actors and grouped studios/source material. |
-| **Profile** | Editable identity, library stats, privacy toggles, Activity link, connected accounts, sync history and shortcuts to Profile Customize, Notifications, Settings and Appearance. |
-| **Recommendations** | Six local, explainable sections computed on-device from library metadata and catalogue candidates, with Like, Dislike, Hide, Add to Planned, Add to collection, open Details and Refresh. |
-| **Collections** | Create, edit and delete custom collections with optional cover, accent colour and public flag; add/remove titles and reorder manually. Deleting a collection never deletes library entries. |
-| **Notifications** | Android 13+ permission flow, master/category toggles, lead time, check frequency, quiet hours, selected-titles-only mode, channel list and delivery log. Background checks use WorkManager. |
-| **Activity** | Recent episode timeline, streak, status counts, average rating, genre/monthly breakdown and watch-time estimate built from real library data. |
-| **Browse / Settings / Appearance** | Full-screen catalogue browsing, account and sync settings, and an appearance studio for themes, accents, backgrounds, motion, layout and Discover options. |
+[Design system](docs/GILDED_NIGHT_DESIGN_SYSTEM.md) · [Poppins](docs/OFL_Poppins.txt) · [Roboto](docs/OFL_Roboto.txt)
 
-### Gilded Night design
+## Run it
 
-Gilded Night is a calm, nocturnal reading environment: deep charcoal/midnight canvases, solid readable content surfaces, a restrained champagne-gold accent and selective layered glass for floating chrome. Poppins is used for headings and Roboto for body text, both bundled under the SIL Open Font License.
-
-- Full design system: [docs/GILDED_NIGHT_DESIGN_SYSTEM.md](docs/GILDED_NIGHT_DESIGN_SYSTEM.md)
-- Font licences: [docs/OFL_Poppins.txt](docs/OFL_Poppins.txt), [docs/OFL_Roboto.txt](docs/OFL_Roboto.txt)
-
-## Architecture overview
-
-- **UI:** Jetpack Compose, Material 3, Navigation Compose, Gilded Night theme tokens, shared components, skeletons and responsive layouts under `app/src/main/java/app/anibasic/android/ui/`.
-- **Presentation:** ViewModels and screen state holders for Discover, Search, Library, Calendar, Details, Credits, Profile, Recommendations, Collections, Notifications, Settings, Appearance, Activity and Browse.
-- **Domain:** models, use cases, artwork resolution, title preference, sync planning and matching under `domain/`.
-- **Data:** repositories coordinate an offline-first Room database (schema v5 tracked in `app/schemas/`) with remote AniList, MyAnimeList and Kitsu sources via Retrofit, OkHttp and kotlinx.serialization. Preferences and session data use DataStore.
-- **DI:** Hilt modules wire the database, DAOs, repositories, API clients and workers.
-- **Background work:** WorkManager schedules notification checks for airing and watchlist reminders.
-- **Build:** Gradle 8.14.3, Android Gradle Plugin 8.11.1, Kotlin 2.2.0, Java 17, compileSdk/targetSdk 36, minSdk 26.
-
-## Build and run
-
-Requirements: JDK 17 and an Android SDK with platform 36. The Gradle wrapper downloads the matching Gradle version.
+Requires **JDK 17** and **Android SDK platform 36**.
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest
@@ -54,60 +44,44 @@ Requirements: JDK 17 and an Android SDK with platform 36. The Gradle wrapper dow
 .\gradlew.bat :app:assembleDebug -x exportVersionedDebugApk
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Without `-x exportVersionedDebugApk`, `assembleDebug` also runs the versioned export task, which writes `releases/v<versionName>/AniBasic-<versionName>-debug.apk` and refuses to overwrite an existing file. `releases/` is gitignored and generated APKs are not committed. See [CONTRIBUTING.md](CONTRIBUTING.md) for release artifact rules.
+Debug APK → `app/build/outputs/apk/debug/app-debug.apk`. Drop `-x exportVersionedDebugApk` to also export `releases/v<version>/AniBasic-<version>-debug.apk`; existing files are never overwritten.
 
-## Credentials
+## Under the hood
 
-No API secrets are bundled or hardcoded. AniList, MyAnimeList and Kitsu work unauthenticated for catalogue browsing and search. To enable sign-in and sync, copy `secrets.properties.example` to `secrets.properties` (gitignored) or set environment variables prefixed with `ANIBASIC_`. Never commit real credential values.
+| Layer | Stack |
+|:--|:--|
+| **UI** | Jetpack Compose, Material 3, Navigation Compose, Gilded Night tokens |
+| **Data** | Hilt, Room (schema v5), Retrofit + OkHttp + kotlinx.serialization, DataStore, WorkManager |
+| **Build** | Kotlin 2.2.0, Gradle 8.14.3, AGP 8.11.1, compile/target SDK 36, min SDK 26 |
 
-| Provider | Build-time variable(s) | Notes |
-|---|---|---|
-| AniList | `ANIBASIC_ANILIST_CLIENT_ID`, optional `ANIBASIC_ANILIST_CLIENT_SECRET`, optional `ANIBASIC_ANILIST_REDIRECT_URI` | Vapour uses its bundled AniList client ID by default; override to use your own. Default redirect: `anibasic://anilist-callback`. |
-| MyAnimeList | `ANIBASIC_MAL_CLIENT_ID`, optional `ANIBASIC_MAL_REDIRECT_URI` | Required to enable MyAnimeList browser sign-in. Default redirect: `anibasic://mal-callback`. |
-| Kitsu | `ANIBASIC_KITSU_CLIENT_ID`, `ANIBASIC_KITSU_CLIENT_SECRET` | Required for Kitsu credential sign-in. |
+Sources live in `app/src/main/java/app/anibasic/android/`; unit, Robolectric, Room and presentation tests in `app/src/test/`.
 
-The credential names are also supported in `secrets.properties` without the `ANIBASIC_` prefix (for example `ANILIST_CLIENT_ID`, `MAL_CLIENT_ID`, `KITSU_CLIENT_ID`, `KITSU_CLIENT_SECRET`).
+## Configure
 
-## Release signing and GitHub Actions
+<details>
+<summary><strong>Provider credentials</strong></summary>
 
-Release APKs must be signed. `:app:assembleRelease` runs `validateReleaseSigning` and fails with a clear error when signing is not configured, so an unsigned release is never produced silently. Signing values are read from ignored `secrets.properties`, Gradle properties or environment variables:
+AniList, MyAnimeList and Kitsu work unauthenticated for browsing and search. Sign-in and sync use your own credentials via ignored `secrets.properties` (copy [secrets.properties.example](secrets.properties.example)) or `ANIBASIC_*` environment variables. No API secrets are bundled.
 
-| Value | Purpose |
-|---|---|
-| `RELEASE_KEYSTORE_FILE` | Path to the existing release keystore (`anibasic-release.jks`) |
-| `RELEASE_KEYSTORE_PASSWORD` | Keystore password |
-| `RELEASE_KEY_ALIAS` | Key alias (`anibasic`) |
-| `RELEASE_KEY_PASSWORD` | Key password |
+| Provider | Variables |
+|:--|:--|
+| AniList | `ANIBASIC_ANILIST_CLIENT_ID`, optional `ANIBASIC_ANILIST_CLIENT_SECRET`, `ANIBASIC_ANILIST_REDIRECT_URI` |
+| MyAnimeList | `ANIBASIC_MAL_CLIENT_ID`, optional `ANIBASIC_MAL_REDIRECT_URI` |
+| Kitsu | `ANIBASIC_KITSU_CLIENT_ID`, `ANIBASIC_KITSU_CLIENT_SECRET` |
 
-Local signed build (with the four values available in the environment):
+Default redirects use the `anibasic://` scheme. Never commit real credentials.
 
-```powershell
-.\gradlew.bat :app:assembleRelease
-```
+</details>
 
-The build runs `exportVersionedReleaseApk`, writing `releases/v<versionName>/AniBasic-<versionName>-release.apk` and refusing to overwrite an existing file. Bump `versionName` and `versionCode` before a new release when that file exists; `releases/` is gitignored.
+<details>
+<summary><strong>Signed release &amp; CI secrets</strong></summary>
 
-[.github/workflows/build-apk.yml](.github/workflows/build-apk.yml) runs unit tests and builds the debug APK on pushes to `main` and `anibasic-2.0-overhaul` and on pull requests to `main`, using Temurin JDK 17. On manual **Run workflow** (`workflow_dispatch`), the **Signed release APK (manual)** job runs after the debug job succeeds. It uses repository secrets:
+`:app:assembleRelease` refuses to build unsigned. Provide `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (`anibasic`) and `RELEASE_KEY_PASSWORD` locally, or set `RELEASE_KEYSTORE_BASE64` plus the password/alias secrets in GitHub Actions. The manual **Signed release APK** job verifies and uploads the APK; it never writes to `releases/` or bumps the version. Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- `RELEASE_KEYSTORE_BASE64`
-- `RELEASE_KEYSTORE_PASSWORD`
-- `RELEASE_KEY_ALIAS`
-- `RELEASE_KEY_PASSWORD`
+</details>
 
-The release job decodes the keystore to `$RUNNER_TEMP/anibasic-release.jks`, builds the signed release with `-x exportVersionedReleaseApk`, verifies signature, application ID and version with `apksigner`/`aapt2`, uploads the APK and SHA-256 as an Actions artifact, and removes the decoded keystore. CI does not write into `releases/` and does not bump the version.
+## Identity
 
-Provider credentials are optional for CI builds and can be configured as GitHub Actions secrets using the same `ANIBASIC_*` names listed in [Credentials](#credentials). The release build keeps the existing signing identity; do not generate a replacement keystore as part of routine development.
+Visible brand is **Vapour**; technical identity stays **`app.anibasic.android`** (application ID/namespace), `anibasic.db` / `AniBasicDatabase`, `anibasic://`, signing alias `anibasic`, keystore `anibasic-release.jks` and version **2.7.5** (`24`) so existing installs, local data and release signatures keep working.
 
-## Repository layout
-
-```text
-app/                  Android application module
-  schemas/            Room v5 schema
-  src/main/           Kotlin sources, manifest, resources and fonts
-  src/test/           Unit, Robolectric, Room and presentation tests
-docs/                 Gilded Night design system and font licences
-gradle/               Version catalog and Gradle wrapper
-.github/workflows/    CI debug and manual signed-release builds
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and release contribution rules.
+<div align="center"><sub>Vapour · anime discovery &amp; tracking · made with Jetpack Compose</sub></div>
