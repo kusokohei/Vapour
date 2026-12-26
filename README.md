@@ -75,6 +75,7 @@
 | 🔎 **Search** | AniList, MyAnimeList and Kitsu with filters, genres and live badges. |
 | 📚 **Library** | Offline-first Room library with stats, sorting and grid/list views. |
 | 🎯 **Watch Plan** | Daily picks from your AniList Planning list, one-tap episode logging, drop triage and a backlog queue. |
+| ⏳ **Backlog Buster** | Shows how many Planning titles are waiting, suggests one at random, and can move it to Watching. |
 | 🗓️ **Calendar** | Month, Week and Upcoming views with next-episode countdown. |
 | 🎬 **Details & credits** | Artwork, synopsis, trailers, characters, staff and studios. |
 | ✨ **For You & collections** | On-device recommendations and custom collections with covers. |
