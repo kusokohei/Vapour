@@ -7,7 +7,7 @@
     android:viewportWidth="300"
     android:viewportHeight="450"
     tools:ignore="VectorRaster">
-    <!-- Smoked Gold placeholder: deep navy field, quiet horizon band and the gold AniBasic mark. -->
+    <!-- Smoked Gold placeholder: deep navy field, quiet horizon band and the gold Vapour mark. -->
     <path android:fillColor="#FF080D14" android:pathData="M0,0h300v450h-300z" />
     <path android:fillColor="#1AF2CE7A" android:pathData="M0,330C70,290 130,310 190,270C235,240 270,250 300,232V450H0Z" />
     <path android:fillColor="#FF101925" android:pathData="M0,372C80,344 150,358 220,330C255,316 280,320 300,312V450H0Z" />

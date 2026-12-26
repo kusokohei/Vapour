@@ -53,28 +53,28 @@ fun secret(vararg names: String, default: String = ""): String {
 fun quoted(vararg names: String, default: String = ""): String = "\"${secret(*names, default = default)}\""
 
 android {
-    namespace = "app.anibasic.android"
+    namespace = "app.vapour.android"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.anibasic.android"
+        applicationId = "app.vapour.android"
         minSdk = 26
         targetSdk = 36
         versionCode = 24
         versionName = "2.7.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "ANILIST_CLIENT_ID", quoted("ANILIST_CLIENT_ID", "ANIBASIC_ANILIST_CLIENT_ID"))
-        buildConfigField("String", "ANILIST_CLIENT_SECRET", quoted("ANILIST_CLIENT_SECRET", "ANIBASIC_ANILIST_CLIENT_SECRET"))
+        buildConfigField("String", "ANILIST_CLIENT_ID", quoted("ANILIST_CLIENT_ID", "VAPOUR_ANILIST_CLIENT_ID"))
+        buildConfigField("String", "ANILIST_CLIENT_SECRET", quoted("ANILIST_CLIENT_SECRET", "VAPOUR_ANILIST_CLIENT_SECRET"))
         buildConfigField(
             "String",
             "ANILIST_REDIRECT_URI",
-            quoted("ANILIST_REDIRECT_URI", "ANIBASIC_ANILIST_REDIRECT_URI", default = "anibasic://anilist-callback"),
+            quoted("ANILIST_REDIRECT_URI", "VAPOUR_ANILIST_REDIRECT_URI", default = "vapour://anilist-callback"),
         )
-        buildConfigField("String", "MAL_CLIENT_ID", quoted("MAL_CLIENT_ID", "ANIBASIC_MAL_CLIENT_ID"))
-        buildConfigField("String", "MAL_REDIRECT_URI", quoted("MAL_REDIRECT_URI", "ANIBASIC_MAL_REDIRECT_URI", default = "anibasic://mal-callback"))
-        buildConfigField("String", "KITSU_CLIENT_ID", quoted("KITSU_CLIENT_ID", "ANIBASIC_KITSU_CLIENT_ID"))
-        buildConfigField("String", "KITSU_CLIENT_SECRET", quoted("KITSU_CLIENT_SECRET", "ANIBASIC_KITSU_CLIENT_SECRET"))
+        buildConfigField("String", "MAL_CLIENT_ID", quoted("MAL_CLIENT_ID", "VAPOUR_MAL_CLIENT_ID"))
+        buildConfigField("String", "MAL_REDIRECT_URI", quoted("MAL_REDIRECT_URI", "VAPOUR_MAL_REDIRECT_URI", default = "vapour://mal-callback"))
+        buildConfigField("String", "KITSU_CLIENT_ID", quoted("KITSU_CLIENT_ID", "VAPOUR_KITSU_CLIENT_ID"))
+        buildConfigField("String", "KITSU_CLIENT_SECRET", quoted("KITSU_CLIENT_SECRET", "VAPOUR_KITSU_CLIENT_SECRET"))
     }
 
     signingConfigs {
@@ -198,7 +198,7 @@ fun registerVersionedApkExport(buildType: String) {
     tasks.register<Copy>(taskName) {
         val version = android.defaultConfig.versionName ?: "0.1.0"
         val targetDir = rootProject.layout.projectDirectory.dir("releases/v$version")
-        val targetName = "AniBasic-$version-$buildType.apk"
+        val targetName = "Vapour-$version-$buildType.apk"
         val targetFile = targetDir.file(targetName).asFile
         val sourceDir = layout.buildDirectory.dir("outputs/apk/$buildType")
 

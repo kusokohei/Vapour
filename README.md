@@ -1,40 +1,96 @@
 <div align="center">
-  <img src="docs/vapour-mark.svg" width="112" height="112" alt="Vapour five-petal flower mark" />
-  <h1>Vapour</h1>
-  <p><strong>Your anime. Your journey.</strong></p>
-  <p>An offline-first anime discovery and tracking app for Android.<br/>
-  AniList, MyAnimeList and Kitsu behind one library, wrapped in <strong>Gilded Night</strong>.</p>
-  <p>
-    <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white&style=flat-square" />
-    <img alt="Kotlin 2.2" src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white&style=flat-square" />
-    <img alt="Jetpack Compose" src="https://img.shields.io/badge/Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" />
-    <img alt="Version 2.7.5" src="https://img.shields.io/badge/version-2.7.5-F2CE7A?style=flat-square&labelColor=0B0E12" />
-    <a href="https://github.com/kusokohei/Vapour/actions/workflows/build-apk.yml"><img alt="Build workflow" src="https://github.com/kusokohei/Vapour/actions/workflows/build-apk.yml/badge.svg?branch=main&style=flat-square" /></a>
-  </p>
+
+<img src="docs/vapour-mark.svg" alt="Vapour flower logo" width="144" height="144">
+
+<h1 align="center">Vapour</h1>
+
+<p><strong>Offline-first anime discovery, tracking and airing calendar for Android.</strong></p>
+
+<p><sub>AniList · MyAnimeList · Kitsu — one library, wrapped in Gilded Night.</sub></p>
+
+<img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white&style=for-the-badge">
+<img alt="Version 2.7.5" src="https://img.shields.io/badge/Version-2.7.5-F2CE7A?style=for-the-badge&labelColor=0B0E12">
+<img alt="Kotlin 2.2" src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white&style=for-the-badge">
+<img alt="Jetpack Compose" src="https://img.shields.io/badge/Compose-Material%203-4FB7E8?logo=jetpackcompose&logoColor=white&style=for-the-badge">
+
+<br><br>
+
+<a href="#preview"><img src="https://img.shields.io/badge/PREVIEW-E8B86D?style=for-the-badge" alt="Preview"></a>
+<a href="#features"><img src="https://img.shields.io/badge/FEATURES-7B6CF6?style=for-the-badge" alt="Features"></a>
+<a href="#gilded-night"><img src="https://img.shields.io/badge/DESIGN-4FB7E8?style=for-the-badge" alt="Design"></a>
+<a href="#build"><img src="https://img.shields.io/badge/BUILD-F59E6C?style=for-the-badge" alt="Build"></a>
+<a href="#setup"><img src="https://img.shields.io/badge/SETUP-5BBFA3?style=for-the-badge" alt="Setup"></a>
+
 </div>
 
-## What it does
+---
+
+## Preview
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/01-discover.svg"><img src="docs/screenshots/01-discover.svg" alt="Vapour Discover screen with hero, Continue Watching and seasonal rails" width="100%"></a>
+      <br><br>
+      <strong>Discover</strong><br>
+      <sub>Hero, rails and Continue Watching.</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/02-details.svg"><img src="docs/screenshots/02-details.svg" alt="Vapour Details screen with progress, actions and related titles" width="100%"></a>
+      <br><br>
+      <strong>Details</strong><br>
+      <sub>Progress, actions and related titles.</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/03-library.svg"><img src="docs/screenshots/03-library.svg" alt="Vapour Library screen with stats, filters and a poster grid" width="100%"></a>
+      <br><br>
+      <strong>Library</strong><br>
+      <sub>Stats, filters and offline status.</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/04-calendar.svg"><img src="docs/screenshots/04-calendar.svg" alt="Vapour Calendar screen with weekly airing schedule" width="100%"></a>
+      <br><br>
+      <strong>Calendar</strong><br>
+      <sub>Airing schedule in local time.</sub>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+> [!NOTE]
+> UI concept preview of the Gilded Night interface. Real screens render your own library data.
+
+---
+
+## Features
 
 | | |
-|:--|:--|
-| **Discover** | Featured hero, Continue Watching, trending and seasonal rails, plus a For You feed tuned to your library. |
-| **Search** | Debounced search across AniList, MyAnimeList and Kitsu with filters, genre chips, suggestions and live tracking badges. |
-| **Library** | Stats, filters, sorting, grid/list views, progress and status badges — offline-first in Room. |
-| **Calendar** | Airing schedule in local time with Month, Week and Upcoming views and a next-episode countdown. |
-| **Details & credits** | Artwork hero, synopsis, trailers, related titles, characters, staff and studios in one place. |
-| **Recommendations & collections** | Explainable on-device picks, plus custom collections with covers, accents and manual ordering. |
-| **Notifications & activity** | WorkManager airing and watchlist reminders, quiet hours, streaks and watch-time insights. |
-| **Profile & appearance** | Editable profile, connected accounts, sync history, and a studio for themes, accents and motion. |
+| --- | --- |
+| 🧭 **Discover** | Hero, Continue Watching, trending, seasonal and For You rails. |
+| 🔎 **Search** | AniList, MyAnimeList and Kitsu with filters, genres and live badges. |
+| 📚 **Library** | Offline-first Room library with stats, sorting and grid/list views. |
+| 🗓️ **Calendar** | Month, Week and Upcoming views with next-episode countdown. |
+| 🎬 **Details & credits** | Artwork, synopsis, trailers, characters, staff and studios. |
+| ✨ **For You & collections** | On-device recommendations and custom collections with covers. |
+| 🔔 **Alerts & activity** | Airing and watchlist reminders, quiet hours, streaks and stats. |
+| 🎨 **Appearance** | Themes, accents, motion and layout controls. |
+
+---
 
 ## Gilded Night
 
-<p align="center"><img src="docs/gilded-night-palette.svg" width="760" alt="Gilded Night palette: Canvas #0B0E12, Surface #151E28, Gold #F2CE7A, Porcelain #F4F2EC, Muted #AAB3BE, Success #72C6A1" /></p>
+<p align="center"><img src="docs/gilded-night-palette.svg" width="760" alt="Gilded Night palette: Canvas #0B0E12, Surface #151E28, Gold #F2CE7A, Porcelain #F4F2EC, Muted #AAB3BE, Success #72C6A1"></p>
 
-A calm, nocturnal reading environment: deep charcoal canvas, a restrained champagne-gold accent and selective glass for floating chrome. Poppins for headings and Roboto for body text, both bundled under the SIL Open Font License.
+<p align="center"><sub>Charcoal canvas · champagne gold accent · selective glass · Poppins + Roboto</sub></p>
 
-[Design system](docs/GILDED_NIGHT_DESIGN_SYSTEM.md) · [Poppins](docs/OFL_Poppins.txt) · [Roboto](docs/OFL_Roboto.txt)
+<p align="center"><a href="docs/GILDED_NIGHT_DESIGN_SYSTEM.md">Design system</a> · <a href="docs/OFL_Poppins.txt">Poppins licence</a> · <a href="docs/OFL_Roboto.txt">Roboto licence</a></p>
 
-## Run it
+---
+
+## Build
 
 Requires **JDK 17** and **Android SDK platform 36**.
 
@@ -44,44 +100,51 @@ Requires **JDK 17** and **Android SDK platform 36**.
 .\gradlew.bat :app:assembleDebug -x exportVersionedDebugApk
 ```
 
-Debug APK → `app/build/outputs/apk/debug/app-debug.apk`. Drop `-x exportVersionedDebugApk` to also export `releases/v<version>/AniBasic-<version>-debug.apk`; existing files are never overwritten.
+Debug APK → `app/build/outputs/apk/debug/app-debug.apk`
 
-## Under the hood
+<sub>Kotlin 2.2 · Jetpack Compose · Material 3 · Room 5 · Hilt · Retrofit/OkHttp · WorkManager · Gradle 8.14.3 · min SDK 26</sub>
 
-| Layer | Stack |
-|:--|:--|
-| **UI** | Jetpack Compose, Material 3, Navigation Compose, Gilded Night tokens |
-| **Data** | Hilt, Room (schema v5), Retrofit + OkHttp + kotlinx.serialization, DataStore, WorkManager |
-| **Build** | Kotlin 2.2.0, Gradle 8.14.3, AGP 8.11.1, compile/target SDK 36, min SDK 26 |
+---
 
-Sources live in `app/src/main/java/app/anibasic/android/`; unit, Robolectric, Room and presentation tests in `app/src/test/`.
-
-## Configure
+## Setup
 
 <details>
 <summary><strong>Provider credentials</strong></summary>
 
-AniList, MyAnimeList and Kitsu work unauthenticated for browsing and search. Sign-in and sync use your own credentials via ignored `secrets.properties` (copy [secrets.properties.example](secrets.properties.example)) or `ANIBASIC_*` environment variables. No API secrets are bundled.
+Copy [secrets.properties.example](secrets.properties.example) to ignored `secrets.properties` or set `VAPOUR_*` environment variables. Browsing and search work without credentials.
 
 | Provider | Variables |
-|:--|:--|
-| AniList | `ANIBASIC_ANILIST_CLIENT_ID`, optional `ANIBASIC_ANILIST_CLIENT_SECRET`, `ANIBASIC_ANILIST_REDIRECT_URI` |
-| MyAnimeList | `ANIBASIC_MAL_CLIENT_ID`, optional `ANIBASIC_MAL_REDIRECT_URI` |
-| Kitsu | `ANIBASIC_KITSU_CLIENT_ID`, `ANIBASIC_KITSU_CLIENT_SECRET` |
+| --- | --- |
+| AniList | `VAPOUR_ANILIST_CLIENT_ID`, optional `VAPOUR_ANILIST_CLIENT_SECRET`, `VAPOUR_ANILIST_REDIRECT_URI` |
+| MyAnimeList | `VAPOUR_MAL_CLIENT_ID`, optional `VAPOUR_MAL_REDIRECT_URI` |
+| Kitsu | `VAPOUR_KITSU_CLIENT_ID`, `VAPOUR_KITSU_CLIENT_SECRET` |
 
-Default redirects use the `anibasic://` scheme. Never commit real credentials.
+Default redirects use `vapour://`. Never commit real credentials.
 
 </details>
 
 <details>
-<summary><strong>Signed release &amp; CI secrets</strong></summary>
+<summary><strong>Signed release &amp; GitHub Actions</strong></summary>
 
-`:app:assembleRelease` refuses to build unsigned. Provide `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (`anibasic`) and `RELEASE_KEY_PASSWORD` locally, or set `RELEASE_KEYSTORE_BASE64` plus the password/alias secrets in GitHub Actions. The manual **Signed release APK** job verifies and uploads the APK; it never writes to `releases/` or bumps the version. Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).
+`:app:assembleRelease` refuses to build unsigned. Set `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` locally, or configure `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` as GitHub Actions secrets. The manual **Signed release APK** job builds, verifies and uploads the APK. Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 </details>
 
-## Identity
+<details>
+<summary><strong>Technical identity</strong></summary>
 
-Visible brand is **Vapour**; technical identity stays **`app.anibasic.android`** (application ID/namespace), `anibasic.db` / `AniBasicDatabase`, `anibasic://`, signing alias `anibasic`, keystore `anibasic-release.jks` and version **2.7.5** (`24`) so existing installs, local data and release signatures keep working.
+`app.vapour.android` · `vapour.db` · `VapourDatabase` · `vapour://` · `vapour-release.jks` · alias `vapour` · version `2.7.5` (`24`)
 
-<div align="center"><sub>Vapour · anime discovery &amp; tracking · made with Jetpack Compose</sub></div>
+</details>
+
+---
+
+<div align="center">
+
+<a href="https://github.com/kusokohei/Vapour"><img src="https://img.shields.io/badge/Star-Vapour-F2CE7A?style=for-the-badge&logo=github&logoColor=white" alt="Star Vapour on GitHub"></a>
+
+<br><br>
+
+<sub>Offline-first anime discovery and tracking for Android.</sub>
+
+</div>
