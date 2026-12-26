@@ -4,6 +4,9 @@
 
 <h1 align="center">Vapour</h1>
 
+<p><strong style="font-size: 1.3em;">An AniList planning app to lower your backlog and to make you watch shows that are in your watchlist.</strong></p>
+
+<p><strong style="font-size: 1.05em;">Offline-first anime discovery, tracking and airing calendar for Android.</strong></p>
 <p><strong>An AniList planning app to lower your backlog and make you watch shows that are in your watchlist.</strong></p>
 
 <p><sub>AniList · MyAnimeList · Kitsu — one library, wrapped in Gilded Night.</sub></p>
